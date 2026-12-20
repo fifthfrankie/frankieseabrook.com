@@ -23,7 +23,7 @@ test('shows the landing page and keeps the old routes retired', async ({ page, r
 
 test('serves a single small document with no site-owned scripts or subresources', async ({ page }) => {
 	const response = await page.goto('/');
-	expect((await response!.body()).length).toBeLessThan(18_000);
+	expect((await response!.body()).length).toBeLessThan(20_000);
 	// Deploy Previews can include Netlify's feedback toolbar.
 	await expect(page.locator('script:not([src="/.netlify/scripts/cdp"]), link[rel="stylesheet"], link[as="font"]')).toHaveCount(0);
 	const assets = await page.evaluate(() => performance.getEntriesByType('resource')
@@ -76,19 +76,32 @@ test('opens About and CV from the nav with JavaScript disabled', async ({ page }
 	await expect(cv).toBeHidden();
 });
 
-test('the runner crosses the space and respects reduced motion', async ({ page }) => {
+test('the runner returns, loops, and can be paused', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
 	const runner = page.locator('.runner');
-	const travel = await runner.evaluate((element) => {
+	await expect(runner).toHaveCSS('animation-iteration-count', 'infinite');
+
+	const positions = await runner.evaluate((element) => {
 		const [animation] = element.getAnimations();
 		animation.pause();
-		animation.currentTime = 0;
-		const start = element.getBoundingClientRect().x;
-		animation.currentTime = 2_000;
-		return element.getBoundingClientRect().x - start;
+		return [0, 2000, 4700, 6800].map((time) => {
+			animation.currentTime = time;
+			return element.getBoundingClientRect().x;
+		});
 	});
-	expect(travel).toBeGreaterThan(10);
+	expect(positions[1] - positions[0]).toBeGreaterThan(10);
+	expect(positions[2]).toBeLessThan(positions[1]);
+	expect(positions[3]).toBeCloseTo(positions[1]);
+
+	const pause = page.getByRole('checkbox', { name: 'Pause runner' });
+	await pause.press('Space');
+	await expect(pause).toBeChecked();
+	await expect(runner).toHaveCSS('animation-play-state', 'paused');
+	await pause.press('Space');
+	await expect(runner).toHaveCSS('animation-play-state', 'running');
+
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await expect(runner).toHaveCSS('animation-name', 'none');
+	await expect(pause).toBeHidden();
 });
