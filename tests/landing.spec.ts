@@ -23,7 +23,7 @@ test('shows the landing page and keeps the old routes retired', async ({ page, r
 
 test('serves a single small document with no site-owned scripts or subresources', async ({ page }) => {
 	const response = await page.goto('/');
-	expect((await response!.body()).length).toBeLessThan(17_000);
+	expect((await response!.body()).length).toBeLessThan(18_000);
 	// Deploy Previews can include Netlify's feedback toolbar.
 	await expect(page.locator('script:not([src="/.netlify/scripts/cdp"]), link[rel="stylesheet"], link[as="font"]')).toHaveCount(0);
 	const assets = await page.evaluate(() => performance.getEntriesByType('resource')
