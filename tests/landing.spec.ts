@@ -175,38 +175,14 @@ test('the switch changes theme, names it and remembers it', async ({ page }) => 
 	expect(await paper()).toBe(dark);
 });
 
-test('the career query filters, shows its SQL and keeps the panel still', async ({ page }) => {
+test('the CV opens as a pop-up and shows one job at a time', async ({ page }) => {
 	await page.goto('/');
-	await page.getByRole('button', { name: 'query my career' }).click();
-	const panel = page.locator('#query');
-	const rows = panel.locator('tbody tr');
-	await expect(rows).toHaveCount(10);
-	const size = await panel.boundingBox();
-	const chip = panel.getByRole('button', { name: 'Leadership & Offshore Span' });
-	await chip.press('Enter');
-	await expect(chip).toHaveAttribute('aria-pressed', 'true');
-	await expect(rows).toHaveCount(1);
-	await panel.getByRole('searchbox').fill("o'brien");
-	await expect(rows).toHaveCount(0);
-	await panel.getByRole('button', { name: 'Show SQL' }).click();
-	await expect(panel.locator('pre')).toContainText("teamSpan IS NOT NULL");
-	await expect(panel.locator('pre')).toContainText("'o''brien'");
-	expect(await panel.boundingBox()).toEqual(size);
-});
-
-test('the case study switches state and explains each step', async ({ page }) => {
-	await page.goto('/');
-	await page.getByRole('button', { name: 'poc → production' }).click();
-	const panel = page.locator('#case');
-	const metrics = panel.locator('dl');
-	const size = await metrics.boundingBox();
-	await expect(panel.getByRole('button', { name: /^Notebook/ })).toBeVisible();
-	await panel.getByRole('button', { name: 'Regulated Production' }).press('Enter');
-	await expect(panel.getByRole('button', { name: /^Notebook/ })).toBeHidden();
-	await panel.getByRole('button', { name: /^CI\/CD Evals/ }).focus();
-	await expect(panel.locator('.why')).toContainText('passes the evaluation set');
-	await expect(panel.getByText('820ms')).toBeVisible();
-	expect(await metrics.boundingBox()).toEqual(size);
+	await page.getByRole('button', { name: 'View my CV' }).click();
+	const cv = page.getByRole('dialog', { name: 'Curriculum vitae' });
+	await expect(cv.getByText('took Databricks into production')).toBeVisible();
+	await cv.getByText('BI Engineer / Developer').click();
+	await expect(cv.getByText('around 4,000 colleagues')).toBeVisible();
+	await expect(cv.getByText('took Databricks into production')).toBeHidden();
 	await page.keyboard.press('Escape');
-	await expect(panel).toBeHidden();
+	await expect(cv).toBeHidden();
 });
