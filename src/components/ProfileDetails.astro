@@ -73,7 +73,7 @@ const jobs = [
 </details>
 
 <details class="profile-section">
-	<summary>Curriculum vitae</summary>
+	<summary>CV</summary>
 	{jobs.map((job, i) => (
 		<details class="job" name="job" open={i === 0}>
 			<summary>
@@ -99,6 +99,7 @@ const jobs = [
 	summary { cursor: pointer; }
 	summary::marker { color: var(--link); }
 	summary:hover { color: var(--link); }
+	.blurb, .job, .study { max-width: 68ch; }
 	.blurb, .study { padding-bottom: .85rem; }
 	.blurb h2 { margin: .75rem 0 .15rem; font-size: inherit; }
 	.blurb p, .study { margin: 0; }

@@ -2,8 +2,18 @@
 import ProfileDetails from '../components/ProfileDetails.astro';
 
 const stack = [
-	'Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow',
-	'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS Viya',
+	{ name: 'Databricks', rating: 5 },
+	{ name: 'SQL', rating: 5 },
+	{ name: 'Python', rating: 4 },
+	{ name: 'R', rating: 3 },
+	{ name: 'Kafka', rating: 3 },
+	{ name: 'Airflow', rating: 3 },
+	{ name: 'Terraform', rating: 3 },
+	{ name: 'Snowflake', rating: 3 },
+	{ name: 'dbt', rating: 3 },
+	{ name: 'Power BI', rating: 5 },
+	{ name: 'Qlik', rating: 3 },
+	{ name: 'SAS Viya', rating: 3 },
 ];
 ---
 
@@ -26,7 +36,14 @@ const stack = [
 			<section class="stack" aria-labelledby="stack-title">
 				<h2 id="stack-title">Tech stack</h2>
 				<ul role="list" aria-labelledby="stack-title">
-					{stack.map((name) => <li>{name}</li>)}
+					{stack.map(({ name, rating }) => (
+						<li>
+							<span>{name}</span>
+							<span class="stars" role="img" aria-label={`${rating} out of 5 stars`}>
+								{'★'.repeat(rating)}{'☆'.repeat(5 - rating)}
+							</span>
+						</li>
+					))}
 				</ul>
 			</section>
 
@@ -43,7 +60,6 @@ const stack = [
 <style>
 	:global(:root) {
 		color-scheme: light dark;
-		--backing: light-dark(#e9e8e1, #181a17);
 		--paper: light-dark(#fbf9ef, #242622);
 		--ink: light-dark(#23241d, #f2f0e5);
 		--faint: light-dark(#535649, #c2c5b7);
@@ -53,7 +69,7 @@ const stack = [
 
 	:global(body) {
 		margin: 0;
-		background: var(--backing);
+		background: var(--paper);
 		color: var(--ink);
 		font: .875rem/1.6 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 	}
@@ -64,27 +80,16 @@ const stack = [
 	}
 
 	.receipt {
-		position: relative;
 		box-sizing: border-box;
-		width: min(35rem, calc(100% - 2rem));
-		margin: clamp(1.6rem, 8vh, 5rem) auto;
-		padding: clamp(1rem, 5vw, 2.5rem);
+		min-height: 100vh;
+		min-height: 100svh;
+		padding: clamp(1.25rem, 4vw, 3.5rem) max(clamp(1rem, 5vw, 4rem), calc((100% - 74rem) / 2));
 		background: var(--paper);
-	}
-
-	.receipt::after {
-		content: "";
-		position: absolute;
-		inset: 100% 0 auto;
-		height: 6px;
-		background:
-			linear-gradient(135deg, var(--paper) 50%, transparent 0) 0 0 / 12px 6px,
-			linear-gradient(225deg, var(--paper) 50%, transparent 0) 0 0 / 12px 6px;
 	}
 
 	h1 {
 		margin: 0;
-		font-size: clamp(1.45rem, 5.5vw, 2.05rem);
+		font-size: clamp(1.45rem, 5.5vw, 2.6rem);
 		line-height: 1.15;
 		letter-spacing: -.055em;
 		text-transform: lowercase;
@@ -108,12 +113,29 @@ const stack = [
 
 	ul {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: .22rem .5rem;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: .15rem clamp(1.5rem, 7vw, 5rem);
 		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
+
+	li {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		gap: .75rem;
+	}
+
+	li::after {
+		content: "";
+		flex: 1;
+		order: 1;
+		border-bottom: 1px dotted var(--rule);
+		opacity: .55;
+	}
+
+	.stars { order: 2; color: var(--link); white-space: nowrap; }
 
 	footer {
 		display: flex;
@@ -132,7 +154,8 @@ const stack = [
 
 	a:hover { text-decoration-thickness: .13em; }
 
-	@media (max-width: 360px) {
-		ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+	@media (max-width: 560px) {
+		ul { grid-template-columns: minmax(0, 1fr); }
+		li { line-height: 1.35; }
 	}
 </style>
