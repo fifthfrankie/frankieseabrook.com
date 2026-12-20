@@ -74,19 +74,21 @@ test('hovering the name charges it', async ({ page }) => {
 	await expect(charge).toHaveAttribute('style', /--hx/);
 });
 
-test('a tool links to its docs, and the drop follows the pointer but stays off logos', async ({ page }) => {
+test('a tool links to its docs, and the target cursor locks onto it', async ({ page }) => {
 	await page.goto('/');
 	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Databricks' });
 	await expect(tool).toHaveAttribute('href', 'https://docs.databricks.com/');
-	const drop = page.locator('.drop');
+	const reticle = page.locator('.reticle');
 	await page.mouse.move(900, 100);
-	await expect.poll(() => drop.evaluate((c: HTMLCanvasElement) => c.getContext('2d')!.getImageData(120, 120, 1, 1).data[3])).toBeGreaterThan(0);
+	await expect(reticle).toBeVisible();
+	await expect(page.locator('html')).toHaveClass('targeting');
 	await tool.hover();
-	await expect(drop).toBeHidden();
-	await page.getByRole('heading', { level: 1 }).hover();
-	await expect(drop).toBeHidden();
-	await page.mouse.move(900, 100);
-	await expect(drop).toBeVisible();
+	const { width } = (await tool.boundingBox())!;
+	await expect.poll(async () => Math.round((await reticle.boundingBox())!.width)).toBe(Math.round(width + 12));
+	// The command menu gets the normal cursor back.
+	await page.keyboard.press('Control+k');
+	await expect(reticle).toBeHidden();
+	await expect(page.locator('html')).not.toHaveClass('targeting');
 });
 
 test('the waves move, even under Reduce Motion, and can be paused', async ({ page }) => {

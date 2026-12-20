@@ -20,7 +20,8 @@ const commands = [
 	<body>
 		<canvas aria-hidden="true"></canvas>
 		<canvas class="waves" aria-hidden="true"></canvas>
-		<canvas class="drop" width="240" height="240" aria-hidden="true"></canvas>
+		<div class="reticle" aria-hidden="true" hidden></div>
+		<div class="reticle-dot" aria-hidden="true" hidden></div>
 		<main>
 			<slot />
 		</main>
@@ -82,78 +83,67 @@ const commands = [
 				if (!frame) context.clearRect(0, 0, innerWidth, innerHeight);
 			}
 
-			// A drop of liquid metal follows the pointer: five metaballs that trail apart and
-			// merge again. Only a small canvas is redrawn, and only while something is moving.
-			const SIZE = 240;
-			const drop = document.querySelector<HTMLCanvasElement>('.drop')!;
-			const metal = drop.getContext('2d')!;
-			const image = metal.createImageData(SIZE, SIZE);
-			const balls = [[14, .4], [11, .25], [9, .17], [7, .12], [5, .08]].map(([r, ease]) => ({ r, ease, x: 0, y: 0 }));
+			// Target cursor, after React Bits: four brackets spin round the pointer and snap
+			// round a link or the name. Mouse only; touch keeps the normal behaviour.
+			const reticle = document.querySelector<HTMLElement>('.reticle')!;
+			const dot = document.querySelector<HTMLElement>('.reticle-dot')!;
+			const fine = matchMedia('(hover: hover) and (pointer: fine)');
+			const box = { x: 0, y: 0, w: 36, h: 36, turn: 0 };
 			const pointer = { x: 0, y: 0 };
-			let flowing = 0;
+			let target: Element | null = null;
+			let aiming = 0;
+			let before = 0;
 
-			function flow() {
-				let moving = false;
-				for (const ball of balls) {
-					ball.x += (pointer.x - ball.x) * ball.ease;
-					ball.y += (pointer.y - ball.y) * ball.ease;
-					moving ||= Math.abs(pointer.x - ball.x) + Math.abs(pointer.y - ball.y) > .5;
+			function show(on: boolean) {
+				reticle.hidden = dot.hidden = !on;
+				document.documentElement.classList.toggle('targeting', on);
+			}
+			function steer(now: number) {
+				const dt = before ? Math.min(.05, (now - before) / 1000) : .016;
+				before = now;
+				const rect = target?.getBoundingClientRect();
+				const goal = { x: pointer.x, y: pointer.y, w: 36, h: 36 };
+				if (rect) {
+					const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
+					// Lean a little towards the pointer while locked.
+					Object.assign(goal, { x: cx + (pointer.x - cx) * .08, y: cy + (pointer.y - cy) * .08, w: rect.width + 12, h: rect.height + 12 });
+					box.turn += (Math.round(box.turn / 360) * 360 - box.turn) * (1 - Math.exp(-dt * 18));
+				} else if (!paused) box.turn += dt * 180;
+				const ease = 1 - Math.exp(-dt * (rect ? 18 : 40));
+				let gap = 0;
+				for (const key of ['x', 'y', 'w', 'h'] as const) {
+					box[key] += (goal[key] - box[key]) * ease;
+					gap += Math.abs(goal[key] - box[key]);
 				}
-				const [head] = balls;
-				drop.style.translate = `${head.x - SIZE / 2}px ${head.y - SIZE / 2}px`;
-				const reach = SIZE / 2 - 24;
-				const near = balls.map(({ x, y, r }) => ({
-					x: SIZE / 2 + Math.max(-reach, Math.min(reach, x - head.x)),
-					y: SIZE / 2 + Math.max(-reach, Math.min(reach, y - head.y)),
-					r2: r * r,
-				}));
-				const pixels = image.data;
-				for (let y = 0, i = 0; y < SIZE; y++) {
-					for (let x = 0; x < SIZE; x++, i += 4) {
-						let field = 0, gx = 0, gy = 0;
-						for (const ball of near) {
-							const dx = x - ball.x, dy = y - ball.y;
-							const d2 = dx * dx + dy * dy + 1;
-							const f = ball.r2 / d2;
-							field += f;
-							gx += f * dx / d2;
-							gy += f * dy / d2;
-						}
-						if (field < .9) { pixels[i + 3] = 0; continue; }
-						// A domed surface, banded like polished steel with one highlight.
-						const nz = Math.sqrt(Math.max(0, 1 - 1 / field));
-						const flat = Math.sqrt(1 - nz * nz) / (Math.hypot(gx, gy) || 1);
-						const nx = gx * flat, ny = gy * flat;
-						const light = Math.max(0, -.4 * nx - .6 * ny + .69 * nz);
-						const tone = .25 * (1 + Math.sin(ny * 6 + nx * 2 + 1)) + .5 * light;
-						const shine = 190 * light ** 24;
-						pixels[i] = 40 + 150 * tone + shine;
-						pixels[i + 1] = 62 + 150 * tone + shine;
-						pixels[i + 2] = 70 + 150 * tone + shine;
-						pixels[i + 3] = Math.min(1, (field - .9) * 5) * 175;
-					}
-				}
-				metal.putImageData(image, 0, 0);
-				flowing = moving ? requestAnimationFrame(flow) : 0;
+				reticle.style.width = `${box.w}px`;
+				reticle.style.height = `${box.h}px`;
+				reticle.style.transform = `translate(${box.x - box.w / 2}px, ${box.y - box.h / 2}px) rotate(${box.turn}deg)`;
+				// Rest once nothing is left to move.
+				const spinning = !rect && !paused;
+				aiming = !reticle.hidden && (spinning || rect || gap > .1) ? requestAnimationFrame(steer) : 0;
+				if (!aiming) before = 0;
 			}
 
 			let last = 0;
-			let placed = false;
-			addEventListener('pointermove', ({ target, pointerType, clientX, clientY, timeStamp }) => {
-				// Nothing over the name or a tool.
-				const quiet = !!(target as Element).closest('.name, .hero li');
-				drop.hidden = quiet || pointerType === 'touch';
-				if (quiet) return;
+			addEventListener('pointermove', ({ target: node, pointerType, clientX, clientY, timeStamp }) => {
+				const element = node as Element;
 				pointer.x = clientX;
 				pointer.y = clientY;
-				if (!placed) for (const ball of balls) Object.assign(ball, pointer);
-				placed = true;
-				flowing ||= requestAnimationFrame(flow);
-				if (timeStamp - last < 90) return;
+				// The command menu keeps the normal cursor: the brackets cannot draw over it.
+				const on = pointerType === 'mouse' && fine.matches && !element.closest('dialog');
+				if (on && reticle.hidden) Object.assign(box, pointer);
+				show(on);
+				target = element.closest('.hero li a, .name');
+				dot.style.translate = `${clientX}px ${clientY}px`;
+				if (on) aiming ||= requestAnimationFrame(steer);
+				// No pulses over the name or a tool.
+				if (target || timeStamp - last < 90) return;
 				last = timeStamp;
 				spawn(clientX, clientY, 2);
 			});
-			document.documentElement.addEventListener('pointerleave', () => (drop.hidden = true));
+			document.documentElement.addEventListener('pointerleave', () => show(false));
+			addEventListener('pointerdown', () => reticle.classList.add('pressed'));
+			addEventListener('pointerup', () => reticle.classList.remove('pressed'));
 			addEventListener('pointerdown', ({ clientX, clientY }) => spawn(clientX, clientY, 12));
 
 			for (const card of document.querySelectorAll<HTMLElement>('.card')) {
@@ -207,6 +197,7 @@ const commands = [
 			function open() {
 				search.value = '';
 				filter();
+				show(false);
 				dialog.showModal();
 			}
 			addEventListener('keydown', (event) => {
@@ -398,7 +389,18 @@ const commands = [
 
 	canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 	.waves { z-index: -2; }
-	.drop { right: auto; bottom: auto; width: 240px; height: 240px; translate: -300px; }
+	.targeting, .targeting * { cursor: none !important; }
+	.reticle, .reticle-dot { position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none; }
+	/* Four corner brackets, drawn as eight short bars. */
+	.reticle {
+		--bar: linear-gradient(var(--accent) 0 0);
+		background: var(--bar) 0 0 / 12px 3px, var(--bar) 0 0 / 3px 12px, var(--bar) 100% 0 / 12px 3px, var(--bar) 100% 0 / 3px 12px,
+			var(--bar) 0 100% / 12px 3px, var(--bar) 0 100% / 3px 12px, var(--bar) 100% 100% / 12px 3px, var(--bar) 100% 100% / 3px 12px;
+		background-repeat: no-repeat;
+		transition: scale .1s;
+	}
+	.reticle.pressed { scale: .9; }
+	.reticle-dot { width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--ink); }
 
 	main { width: var(--page); margin-inline: auto; padding-top: 4.875rem; }
 	
@@ -512,7 +514,8 @@ const commands = [
 	}
 
 	@media (forced-colors: active) {
-		.waves, .drop { display: none; }
+		.waves, .reticle, .reticle-dot { display: none; }
+		.targeting, .targeting * { cursor: auto !important; }
 		.hero h1 { filter: none; }
 		.charge { display: none; }
 	}
