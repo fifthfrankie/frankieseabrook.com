@@ -11,12 +11,13 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	}
 });
 
-test('uses the mono face', async ({ page }) => {
+test('sets headings in Geist, in lowercase', async ({ page }) => {
 	await page.goto('/');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^"Geist Mono",/);
+	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^Geist,/);
+	await expect(page.locator('body')).toHaveCSS('text-transform', 'lowercase');
 	await expect.poll(() => page.evaluate(async () => {
 		await document.fonts.ready;
-		return [...document.fonts].some((face) => face.family.replaceAll('"', '') === 'Geist Mono' && face.status === 'loaded');
+		return [...document.fonts].some((face) => face.family.replaceAll('"', '') === 'Geist' && face.status === 'loaded');
 	})).toBe(true);
 });
 
@@ -62,11 +63,12 @@ test('the command menu filters and jumps to a section', async ({ page }) => {
 	await expect(menu).toBeHidden();
 });
 
-test('the name settles after scrambling', async ({ page }) => {
+test('the slug settles after decoding', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
-	await page.getByRole('heading', { level: 1 }).hover();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
+	const slug = page.locator('.slug');
+	await slug.hover();
+	await expect(slug).toHaveText('>> ingest-transform-analyse');
 });
 
 test('does not scroll sideways on a phone', async ({ page }) => {
@@ -78,6 +80,11 @@ test('does not scroll sideways on a phone', async ({ page }) => {
 
 test('the thesis stays pinned and a tag reveals its note', async ({ page }) => {
 	await page.goto('/');
+	// The heading column sits to the left of the rows, on the same left edge as the name.
+	const left = async (selector: string) => (await page.locator(selector).boundingBox())!;
+	const [name, thesis, rows] = [await left('h1'), await left('.thesis'), await left('.rows')];
+	expect(thesis.x).toBe(name.x);
+	expect(rows.x).toBeGreaterThan(thesis.x + thesis.width);
 	await page.locator('#analyse').scrollIntoViewIfNeeded();
 	await expect(page.getByRole('heading', { name: 'How data moves' })).toBeInViewport();
 
