@@ -17,6 +17,7 @@ const stack = [
 		<title>Frankie Seabrook</title>
 	</head>
 	<body>
+		<canvas aria-hidden="true"></canvas>
 		<main>
 			<h1>Frankie Seabrook</h1>
 			<svg class="scribble" viewBox="0 0 300 20" aria-hidden="true">
@@ -29,6 +30,71 @@ const stack = [
 				))}
 			</ul>
 		</main>
+		<script>
+			// Pulses run along the grid lines: a burst on load and on tap, a trail behind the pointer.
+			// Each dies within about two seconds, so nothing moves on its own for long.
+			const CELL = 28;
+			const STEP = 4;
+			const canvas = document.querySelector('canvas')!;
+			const context = canvas.getContext('2d')!;
+			const still = matchMedia('(prefers-reduced-motion: reduce)');
+			let pulses: { x: number; y: number; dx: number; dy: number; life: number }[] = [];
+			let fading = 0;
+			let frame = 0;
+
+			function resize() {
+				const ratio = devicePixelRatio;
+				canvas.width = innerWidth * ratio;
+				canvas.height = innerHeight * ratio;
+				context.scale(ratio, ratio);
+			}
+
+			function spawn(x: number, y: number, count: number) {
+				if (still.matches) return;
+				for (let i = 0; i < count; i++) {
+					const [dx, dy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][i % 4];
+					pulses.push({ x: Math.round(x / CELL) * CELL, y: Math.round(y / CELL) * CELL, dx, dy, life: 20 + Math.random() * 60 });
+				}
+				pulses = pulses.slice(-120);
+				frame ||= requestAnimationFrame(draw);
+			}
+
+			function draw() {
+				context.globalCompositeOperation = 'destination-out';
+				context.fillStyle = 'rgb(0 0 0 / .12)';
+				context.fillRect(0, 0, innerWidth, innerHeight);
+				context.globalCompositeOperation = 'source-over';
+				context.fillStyle = getComputedStyle(document.body).getPropertyValue('--accent');
+				for (const pulse of pulses) {
+					if (pulse.x % CELL === 0 && pulse.y % CELL === 0 && Math.random() < .35) {
+						const turn = Math.random() < .5 ? 1 : -1;
+						[pulse.dx, pulse.dy] = [pulse.dy * turn, pulse.dx * turn];
+					}
+					context.fillRect(pulse.x, pulse.y, pulse.dx ? STEP : 1.5, pulse.dy ? STEP : 1.5);
+					pulse.x += pulse.dx * STEP;
+					pulse.y += pulse.dy * STEP;
+					pulse.life--;
+				}
+				pulses = pulses.filter((pulse) => pulse.life > 0);
+				fading = pulses.length ? 40 : fading - 1;
+				frame = fading > 0 ? requestAnimationFrame(draw) : 0;
+				if (!frame) context.clearRect(0, 0, innerWidth, innerHeight);
+			}
+
+			let last = 0;
+			addEventListener('pointermove', ({ clientX, clientY, timeStamp }) => {
+				// The lit patch of grid follows the pointer even with Reduce Motion on.
+				document.body.style.setProperty('--x', `${clientX}px`);
+				document.body.style.setProperty('--y', `${clientY}px`);
+				if (timeStamp - last < 90) return;
+				last = timeStamp;
+				spawn(clientX, clientY, 2);
+			});
+			addEventListener('pointerdown', ({ clientX, clientY }) => spawn(clientX, clientY, 12));
+			addEventListener('resize', resize);
+			resize();
+			for (let i = 0; i < 8; i++) spawn(Math.random() * innerWidth, Math.random() * innerHeight, 4);
+		</script>
 	</body>
 </html>
 
@@ -41,9 +107,9 @@ const stack = [
 	}
 
 	@font-face {
-		font-family: Caveat;
-		src: url("/fonts/caveat.woff2") format("woff2");
-		font-weight: 700;
+		font-family: "Geist Mono";
+		src: url("/fonts/geist-mono.woff2") format("woff2");
+		font-weight: 100 900;
 		font-display: swap;
 	}
 
@@ -61,15 +127,27 @@ const stack = [
 		background-image: linear-gradient(var(--grid) 1px, transparent 1px),
 			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
 		background-size: 28px 28px;
+		background-attachment: fixed;
 		color: var(--ink);
 		font-family: Geist, system-ui, sans-serif;
 	}
 
+	canvas, body::before { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+	body::before {
+		content: "";
+		background: linear-gradient(var(--accent) 1px, transparent 1px) 0 0 / 28px 28px,
+			linear-gradient(90deg, var(--accent) 1px, transparent 1px) 0 0 / 28px 28px;
+		opacity: .35;
+		mask: radial-gradient(12rem at var(--x, -20rem) var(--y, -20rem), #000, transparent);
+	}
+	body { isolation: isolate; }
+
 	main { width: min(46rem, calc(100% - 2rem)); padding-block: 3rem; text-align: center; }
-	h1, .role { font-family: Caveat, cursive; font-weight: 700; rotate: -2deg; }
-	h1 { margin: 0; font-size: clamp(4rem, 13vw, 8.5rem); line-height: .95; }
+	h1, .role, ul { font-family: "Geist Mono", ui-monospace, monospace; }
+	h1, .role { rotate: -2deg; }
+	h1 { margin: 0; font-size: clamp(2.75rem, 9vw, 6.5rem); font-weight: 600; letter-spacing: -.07em; line-height: 1; }
 	.scribble { width: min(26rem, 80%); fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; rotate: -2deg; }
-	.role { margin: .5rem 0 0; color: var(--accent); font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.1; }
+	.role { margin: .5rem 0 0; color: var(--accent); font-size: clamp(1rem, 2.4vw, 1.4rem); font-weight: 400; line-height: 1.4; }
 
 	ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem .5rem; margin: 3.5rem 0 0; padding: 0; list-style: none; font-size: .75rem; }
 	li { width: 4.5rem; rotate: -3deg; }
