@@ -2,25 +2,6 @@
 import Shell from '../layouts/Shell.astro';
 import { stack, logo } from '../data';
 
-const before = `-- monthly_revenue_v7_final.sql
-SELECT date_trunc('month', created_at) AS month,
-       SUM(amount) AS revenue
-FROM raw.orders
-WHERE status != 'test'  -- copied into 6 reports
-GROUP BY 1;`;
-const after = `-- models/monthly_revenue.sql
-SELECT date_trunc('month', created_at) AS month,
-       SUM(amount) AS revenue
-FROM {{ ref('stg_orders') }}  -- test rows removed once
-GROUP BY 1`;
-
-// Figures describe the SQL example above them, not a real project.
-const changes = [
-	['Copy the SQL into each report', 'Reference one model'],
-	['Filter test rows in every query', 'Filter once, in staging'],
-	['Check totals by eye', 'Run tests on every build'],
-];
-
 const session = [
 	['whoami', 'Frankie Seabrook'],
 	['cat role.txt', 'Data & AI Engineering Manager'],
@@ -53,20 +34,5 @@ const session = [
 						<li><a href={href} target="_blank" rel="noopener" data-logo={file}><span style={logo(file)} aria-hidden="true"></span>{name}</a></li>
 					))}
 				</ul>
-			</section>
-
-			<section id="compare" aria-labelledby="compare-title">
-				<h2 id="compare-title">Before and after</h2>
-				<p class="note">An example, not client code.</p>
-				<div class="compare">
-					<figure class="card"><figcaption>Copy and paste</figcaption><pre tabindex="0"><code>{before}</code></pre></figure>
-					<figure class="card"><figcaption>One tested model</figcaption><pre tabindex="0"><code>{after}</code></pre></figure>
-				</div>
-				<ul class="changes" aria-label="What the example replaces">
-					{changes.map(([old, replacement]) => (
-						<li><del>{old}</del><ins>{replacement}</ins></li>
-					))}
-				</ul>
-				<p class="delta">Places to edit the revenue rule: <del>6</del> → <ins>1</ins> <span>↓ 5</span></p>
 			</section>
 </Shell>
