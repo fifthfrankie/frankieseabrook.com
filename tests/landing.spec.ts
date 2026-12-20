@@ -4,7 +4,11 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
 	await expect(page.locator('.role')).toBeVisible();
-	await expect(page.getByRole('link')).toHaveCount(0);
+	// The only links leave for documentation; none point at retired pages.
+	for (const link of await page.getByRole('link').all()) {
+		await expect(link).toHaveAttribute('href', /^https:\/\//);
+		await expect(link).toHaveAttribute('rel', 'noopener');
+	}
 
 	for (const path of ['/portfolio/', '/cv/', '/blog/', '/blog/hello-world/', '/charles/', '/Frankie_Seabrook_CV.pdf']) {
 		expect((await request.get(path)).status(), path).toBe(404);
@@ -82,7 +86,7 @@ test('the thesis stays pinned and a tag reveals its note', async ({ page }) => {
 	await page.goto('/');
 	// The heading column sits to the left of the rows, on the same left edge as the name.
 	const left = async (selector: string) => (await page.locator(selector).boundingBox())!;
-	const [name, thesis, rows] = [await left('h1'), await left('.thesis'), await left('.rows')];
+	const [name, thesis, rows] = [await left('h1'), await left('#pipeline .thesis'), await left('#pipeline .rows')];
 	expect(thesis.x).toBe(name.x);
 	expect(rows.x).toBeGreaterThan(thesis.x + thesis.width);
 	await page.locator('#analyse').scrollIntoViewIfNeeded();
@@ -92,4 +96,16 @@ test('the thesis stays pinned and a tag reveals its note', async ({ page }) => {
 	await expect(note).toBeHidden();
 	await page.getByText('[tested]').focus();
 	await expect(note).toBeVisible();
+});
+
+test('a tool links to its docs and shapes the spotlight', async ({ page }) => {
+	await page.goto('/');
+	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Databricks' });
+	await expect(tool).toHaveAttribute('href', 'https://docs.databricks.com/');
+	await tool.hover();
+	await expect(page.locator('body')).toHaveClass('marked');
+	await page.mouse.move(0, 0);
+	await expect(page.locator('body')).not.toHaveClass('marked');
+	await tool.focus();
+	await expect(page.locator('body')).toHaveClass('marked');
 });
