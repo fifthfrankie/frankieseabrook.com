@@ -76,11 +76,14 @@ test('opens About and CV from the nav with JavaScript disabled', async ({ page }
 	await expect(cv).toBeHidden();
 });
 
-test('the runner returns, loops, and can be paused', async ({ page }) => {
+test('the runner starts by default, loops, and can be paused', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
 	const runner = page.locator('.runner');
+	const pause = page.getByRole('checkbox', { name: 'Pause runner' });
+	await expect(pause).not.toBeChecked();
 	await expect(runner).toHaveCSS('animation-iteration-count', 'infinite');
+	await expect(runner).toHaveCSS('animation-play-state', 'running');
 
 	const positions = await runner.evaluate((element) => {
 		const [animation] = element.getAnimations();
@@ -94,14 +97,18 @@ test('the runner returns, loops, and can be paused', async ({ page }) => {
 	expect(positions[2]).toBeLessThan(positions[1]);
 	expect(positions[3]).toBeCloseTo(positions[1]);
 
-	const pause = page.getByRole('checkbox', { name: 'Pause runner' });
 	await pause.press('Space');
 	await expect(pause).toBeChecked();
 	await expect(runner).toHaveCSS('animation-play-state', 'paused');
 	await pause.press('Space');
 	await expect(runner).toHaveCSS('animation-play-state', 'running');
 
+	await pause.press('Space');
+	await expect(pause).toBeChecked();
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await expect(runner).toHaveCSS('animation-name', 'none');
-	await expect(pause).toBeHidden();
+	await page.reload();
+	await expect(pause).not.toBeChecked();
+	await expect(runner).toHaveCSS('animation-duration', '4.8s');
+	await expect(runner).toHaveCSS('animation-iteration-count', 'infinite');
+	await expect(runner).toHaveCSS('animation-play-state', 'running');
 });

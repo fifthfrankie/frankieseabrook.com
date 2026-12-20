@@ -34,15 +34,17 @@ const stack = [
 					<p class="role">Data &amp; AI Engineering Manager</p>
 				</div>
 				<div class="runway">
+					<input id="pause-runner" class="runner-toggle" type="checkbox" aria-label="Pause runner" autocomplete="off" />
 					<div class="track" aria-hidden="true">
 						<div class="runner">
-							<span class="santa-hat"></span>
-							<i class="arm"></i><i class="arm back"></i>
-							<i class="leg"></i><i class="leg back"></i>
+							<div class="runner-figure">
+								<span class="santa-hat"></span>
+								<i class="arm"></i><i class="arm back"></i>
+								<i class="leg"></i><i class="leg back"></i>
+							</div>
 						</div>
 					</div>
-					<label class="runner-control" title="Pause runner">
-						<input type="checkbox" aria-label="Pause runner" />
+					<label class="runner-control" for="pause-runner" title="Pause runner">
 						<span aria-hidden="true"></span>
 					</label>
 				</div>
@@ -132,7 +134,9 @@ const stack = [
 	nav button:hover { border-color: var(--link); color: var(--link); }
 
 	.runway {
-		--holly: light-dark(#b51f32, #ff8a95);
+		--holly: #b51f32;
+		--run-leg: 2.4s;
+		position: relative;
 		display: flex;
 		min-width: 0;
 		align-items: center;
@@ -140,8 +144,9 @@ const stack = [
 		color: var(--link);
 	}
 
+	@media (prefers-color-scheme: dark) { .runway { --holly: #ff8a95; } }
+
 	.track {
-		container-type: inline-size;
 		flex: 1;
 		min-width: 0;
 		padding-bottom: 3px;
@@ -149,7 +154,6 @@ const stack = [
 	}
 
 	.runner-control {
-		position: relative;
 		display: grid;
 		flex: 0 0 44px;
 		height: 44px;
@@ -157,14 +161,15 @@ const stack = [
 		cursor: pointer;
 	}
 
-	.runner-control input {
+	.runner-toggle {
 		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
+		top: 0;
+		right: 0;
+		width: 44px;
+		height: 44px;
 		margin: 0;
 		opacity: 0;
-		cursor: inherit;
+		cursor: pointer;
 	}
 
 	.runner-control span {
@@ -175,7 +180,7 @@ const stack = [
 		border-inline: 2px solid currentColor;
 	}
 
-	.runner-control input:checked + span {
+	.runner-toggle:checked ~ .runner-control span {
 		width: 0;
 		height: 0;
 		border: 5px solid transparent;
@@ -183,23 +188,31 @@ const stack = [
 		border-right: 0;
 	}
 
-	.runner-control:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: -3px; }
-	.runway:has(:checked) .runner, .runway:has(:checked) .runner i { animation-play-state: paused; }
+	.runner-toggle:focus-visible ~ .runner-control { outline: 2px solid var(--link); outline-offset: -3px; }
+	.runner-toggle:checked ~ .track .runner,
+	.runner-toggle:checked ~ .track .runner-figure,
+	.runner-toggle:checked ~ .track i { animation-play-state: paused; }
 
 	.runner {
+		width: calc(100% - 2rem);
+		height: 2rem;
+		margin-top: .35rem;
+		animation: run var(--run-leg) linear infinite alternate;
+	}
+
+	.runner-figure {
 		position: relative;
 		width: 2rem;
 		height: 2rem;
-		margin-top: .35rem;
-		animation: run 4.8s linear infinite;
+		animation: turn calc(2 * var(--run-leg)) steps(1, end) infinite;
 	}
 
-	.runner::before, .runner::after, .runner i {
+	.runner-figure::before, .runner-figure::after, .runner i {
 		position: absolute;
 		box-sizing: border-box;
 	}
 
-	.runner::before {
+	.runner-figure::before {
 		content: "";
 		inset: 0 auto auto 16px;
 		width: 7px;
@@ -232,7 +245,7 @@ const stack = [
 		outline: 1px solid var(--holly);
 	}
 
-	.runner::after {
+	.runner-figure::after {
 		content: "";
 		inset: 8px auto auto 17px;
 		width: 2px;
@@ -269,11 +282,13 @@ const stack = [
 	.runner .leg.back { animation-direction: alternate; }
 
 	@keyframes run {
-		0% { translate: 0; scale: 1 1; }
-		49% { translate: max(0px, calc(100cqw - 2rem)); scale: 1 1; }
-		50% { translate: max(0px, calc(100cqw - 2rem)); scale: -1 1; }
-		99% { translate: 0; scale: -1 1; }
-		100% { translate: 0; scale: 1 1; }
+		from { transform: translateX(0); }
+		to { transform: translateX(100%); }
+	}
+
+	@keyframes turn {
+		from { transform: scaleX(1); }
+		50% { transform: scaleX(-1); }
 	}
 
 	@keyframes stride {
@@ -282,10 +297,8 @@ const stack = [
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.runner-control { display: none; }
-		.runner, .runner i { animation: none; }
-		.runner .arm, .runner .leg.back { transform: rotate(-30deg); }
-		.runner .leg, .runner .arm.back { transform: rotate(30deg); }
+		.runway { --run-leg: 4.8s; }
+		.runner i { animation-duration: .6s; }
 	}
 
 	h1 {
