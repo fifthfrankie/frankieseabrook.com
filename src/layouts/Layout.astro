@@ -1,16 +1,18 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+
+const { title = 'Frankie Seabrook', description, brand = false } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" class:list={{ brand }}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
+		<link rel="icon" type="image/png" href="/brand-icon.png" />
 		<meta name="generator" content={Astro.generator} />
-		<title>frankie seabrook</title>
+		<title>{title}</title>
+		{description && <meta name="description" content={description} />}
 		<ClientRouter />
 		<script is:inline>
 			const theme = localStorage.getItem('theme') || 'dark';
@@ -71,6 +73,9 @@ import { ClientRouter } from 'astro:transitions';
 	}
 	#theme-toggle:hover {
 		border-color: var(--text-muted);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		html, body, #theme-toggle { transition: none; }
 	}
 	.icon-sun { display: block; }
 	.icon-moon { display: none; }
