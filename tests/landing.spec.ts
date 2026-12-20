@@ -135,8 +135,11 @@ test('the waves move, even under Reduce Motion, and can be paused', async ({ pag
 	await page.goto('/');
 	await expect.poll(moving).toBe(true);
 	await page.keyboard.press('Control+k');
-	await page.getByRole('button', { name: 'Pause or play the background' }).click();
+	await page.getByRole('button', { name: 'Pause or play the motion' }).click();
 	await expect.poll(moving).toBe(false);
+	const arcsPaused = () => page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused());
+	expect(await arcsPaused()).toBe(true);
 	await page.reload();
+	expect(await arcsPaused()).toBe(true);
 	expect(await moving()).toBe(false);
 });
