@@ -1,0 +1,30 @@
+---
+import Shell from '../layouts/Shell.astro';
+import { find, logo, stages } from '../data';
+
+---
+
+<Shell title="How data moves | Frankie Seabrook">
+			<section id="pipeline" class="split" aria-labelledby="pipeline-title">
+				<div class="thesis">
+					<h1 id="pipeline-title">How data moves</h1>
+					<p>A good platform makes the right number the easiest one to get.</p>
+				</div>
+				<ol class="rows">
+					{stages.map((stage) => (
+						<li class="row" id={stage.id}>
+							<div class="title">
+								<h3>{stage.title}<sup tabindex="0" aria-describedby={`${stage.id}-note`}>[{stage.tag}]</sup></h3>
+								<span class="rule" aria-hidden="true"></span>
+								<span class="metric">{stage.tools.length} {stage.tools.length === 1 ? 'tool' : 'tools'}</span>
+							</div>
+							<span class="note" role="tooltip" id={`${stage.id}-note`}>{stage.note}</span>
+							<p>{stage.text}</p>
+							<div class="chips">
+								{stage.tools.map(find).map(([file, name, href]) => <a href={href} target="_blank" rel="noopener" data-logo={file}><i style={logo(file)} aria-hidden="true"></i>{name}</a>)}
+							</div>
+						</li>
+					))}
+				</ol>
+			</section>
+</Shell>
