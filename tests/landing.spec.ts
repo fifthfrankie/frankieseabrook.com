@@ -158,18 +158,19 @@ test('the command menu opens, filters and closes', async ({ page }) => {
 	await expect(menu).toBeHidden();
 });
 
-test('the switch changes theme and remembers it', async ({ page }) => {
+test('the switch changes theme, names it and remembers it', async ({ page }) => {
 	await page.goto('/');
-	const theme = page.getByRole('switch', { name: 'light' });
+	const theme = page.locator('.theme');
 	const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-	await expect(theme).not.toBeChecked();
+	await expect(theme).toHaveText('dark');
 	const dark = await paper();
 	await theme.press('Enter');
-	await expect(theme).toBeChecked();
+	await expect(theme).toHaveText('light');
+	await expect(theme).toHaveAccessibleName('light theme, switch to dark');
 	expect(await paper()).not.toBe(dark);
 	await page.reload();
-	await expect(theme).toBeChecked();
+	await expect(theme).toHaveText('light');
 	await theme.click();
-	await expect(theme).not.toBeChecked();
+	await expect(theme).toHaveText('dark');
 	expect(await paper()).toBe(dark);
 });
