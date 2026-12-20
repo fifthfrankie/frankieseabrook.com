@@ -1,20 +1,10 @@
 ---
-import { stages } from '../data';
 
 const { title = 'Frankie Seabrook' } = Astro.props;
-const pages = [
-	['/', 'Home'],
-	['/work/', 'Work'],
-];
-const here = Astro.url.pathname.replace(/\/?$/, '/');
-
 const commands = [
 	['/#top', 'Go to the top'],
-	['/work/#semantics', 'Semantic layers and chat with data'],
-	['/work/#pipeline', 'See how data moves'],
 	['/#terminal', 'Open the terminal'],
 	['waves', 'Pause or play the motion'],
-	...stages.flatMap((stage) => stage.tools.map((tool) => [`/work/#${stage.id}`, `${tool}: ${stage.title.toLowerCase()}`])),
 ];
 ---
 
@@ -31,16 +21,11 @@ const commands = [
 		<canvas aria-hidden="true"></canvas>
 		<canvas class="waves" aria-hidden="true"></canvas>
 		<div class="dots" aria-hidden="true"></div>
-		<header>
-			<nav aria-label="Pages">
-				{pages.map(([href, name]) => <a href={href} aria-current={here === href ? 'page' : undefined}>{name}</a>)}
-			</nav>
-		</header>
 		<main>
 			<slot />
 		</main>
 		<dialog aria-label="Command menu">
-			<input type="text" aria-label="Search commands" placeholder="Type a section or tool" autocomplete="off" />
+			<input type="text" aria-label="Search commands" placeholder="Type a command" autocomplete="off" />
 			<div class="results">
 				{commands.map(([target, label]) => <button type="button" data-target={target}>{label}</button>)}
 			</div>
@@ -103,7 +88,7 @@ const commands = [
 			let last = 0;
 			addEventListener('pointermove', ({ target, clientX, clientY, timeStamp }) => {
 				// No dots or pulses over the name or a tool.
-				const quiet = !!(target as Element).closest('.name, .hero li, .chips a');
+				const quiet = !!(target as Element).closest('.name, .hero li');
 				dots.hidden = quiet;
 				if (quiet) return;
 				// The lit patch of grid follows the pointer even with Reduce Motion on.
@@ -357,8 +342,6 @@ const commands = [
 		background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
 			linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px;
 	}
-	/* Code keeps its own case. */
-	pre { text-transform: none; }
 
 	canvas, .dots { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
 	.waves { z-index: -2; }
@@ -368,13 +351,11 @@ const commands = [
 		mask: radial-gradient(closest-side, #000, transparent);
 	}
 
-	header, main { width: var(--page); margin-inline: auto; }
-	header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .5rem; padding-block: 1rem; }
-
-	h1, h2, h3, p, figure, ol, ul { margin: 0; padding: 0; }
-	ol, ul { list-style: none; }
-	h2, h3, .metric { font-variant-numeric: tabular-nums; }
-	pre, code, .slug, sup, .metric, .note, .chips, .hero li, .terminal, figcaption {
+	main { width: var(--page); margin-inline: auto; padding-top: 4.875rem; }
+	
+	h1, p, ul { margin: 0; padding: 0; }
+	ul { list-style: none; }
+	.slug, .hero li, .terminal {
 		font-family: var(--mono);
 		font-variant-ligatures: none;
 	}
@@ -436,55 +417,15 @@ const commands = [
 	@keyframes march { to { stroke-dashoffset: -9; } }
 	@keyframes blink { 50% { box-shadow: -.2rem .9rem var(--accent), 2.8rem 1.9rem var(--accent), .7rem 2.7rem var(--accent); } }
 
-	/* Every section: a hairline, a heading column and a content column. */
-	section:not(.hero) { display: grid; grid-template-columns: var(--side) var(--main); column-gap: var(--gap); align-content: start; padding-block: 4rem; }
-	section:not(.hero) > * { grid-column: 2; }
-	section:not(.hero) > h2, section:not(.hero) > .thesis { grid-column: 1; grid-row: 1 / span 4; position: sticky; top: 2rem; align-self: start; }
-	h2, .thesis h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.05; }
-	.thesis p { margin-top: 1rem; max-width: 20rem; color: var(--muted); }
-	@supports (animation-timeline: view()) {
-		h2, .thesis h1 { animation: wipe linear both; animation-timeline: view(); animation-range: entry 0% entry 200%; }
-	}
-	@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-
-	/* Pipeline rows */
-	.row { position: relative; padding-block: 2rem; border-top: 1px solid var(--line); }
-	.row:first-child { padding-top: 0; border-top: 0; }
-	.row p { margin-block: .5rem 1rem; color: var(--muted); }
-	.title { display: flex; align-items: baseline; gap: .75rem; }
-	h3 { font-size: 1.35rem; font-weight: 500; letter-spacing: -.02em; line-height: 1.3; transition: font-weight .3s; }
-	.row:hover h3, .row:focus-within h3 { font-weight: 750; }
-	.rule { flex: 1; height: 1px; background: var(--accent); scale: 0 1; transform-origin: left; transition: scale .35s; }
-	.row:hover .rule, .row:focus-within .rule { scale: 1; }
-	.metric { color: var(--muted); font-size: .75rem; }
-	sup { margin-left: .5rem; color: var(--accent); font-size: .7rem; font-weight: 400; letter-spacing: 0; cursor: help; }
-	.note { position: absolute; z-index: 1; top: 4.5rem; left: 0; box-sizing: border-box; max-width: 100%; padding: .75rem 1rem; border: 1px solid var(--accent); background: var(--paper); font-size: .75rem; visibility: hidden; clip-path: inset(0 100% 0 0); transition: clip-path .3s, visibility .3s; }
-	.row:first-child .note { top: 2.5rem; }
-	.title:has(sup:hover, sup:focus) + .note { visibility: visible; clip-path: inset(0); }
-	.chips { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .75rem; }
-	.chips a { display: flex; align-items: center; gap: .5rem; }
-	.chips i { width: 1rem; height: 1rem; background: currentColor; mask: var(--logo) center / contain no-repeat; }
-
 	a { color: inherit; text-decoration: none; transition: color .2s; }
-	.chips a { min-height: 24px; }
 	a:hover, a:focus-visible { color: var(--accent); }
-	.doc { text-decoration: underline; text-underline-offset: .3em; }
-	.split > figure { margin-top: 1rem; }
-
-	/* Code comparison and terminal */
+	/* Terminal */
 	.card { min-width: 0; padding: 1.25rem; border: 1px solid var(--line); background: radial-gradient(16rem at var(--mx, -20rem) var(--my, -20rem), color-mix(in srgb, var(--accent) 16%, transparent), transparent), var(--paper); }
-	figcaption { margin-bottom: 1rem; color: var(--accent); font-size: .75rem; }
-	pre { margin: 0; white-space: pre-wrap; font-size: .7rem; line-height: 1.8; }
 	.terminal { font-size: .8rem; line-height: 1.9; }
 	.terminal .command { color: var(--accent); }
 	.typed p { animation: type .7s calc(var(--n) * 1s) steps(24) backwards; }
 	.typed p:not(.command) { animation-delay: calc(var(--n) * 1s + .6s); }
 	@keyframes type { from { clip-path: inset(0 100% 0 0); } }
-
-	/* Page links. */
-	nav { display: flex; border: 1px solid var(--line); background: var(--paper); font: .8rem var(--mono); }
-	nav a { display: flex; align-items: center; min-height: 44px; padding-inline: 1rem; }
-	nav a[aria-current] { color: var(--accent); }
 
 	/* Command menu */
 	button, input { font: inherit; text-transform: inherit; color: inherit; }
@@ -503,8 +444,6 @@ const commands = [
 
 	@media (max-width: 760px) {
 		.intro { grid-template-columns: minmax(0, 1fr); }
-		section:not(.hero) { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
-		section:not(.hero) > *, section:not(.hero) > h2, section:not(.hero) > .thesis { grid-column: 1; grid-row: auto; position: static; }
 		/* Tighter on phones so the home page fits one screen. */
 		.hero { justify-content: flex-start; }
 		.intro { gap: 1rem; }
@@ -527,6 +466,5 @@ const commands = [
 		.waves { display: none; }
 		.hero h1 { filter: none; }
 		.charge { display: none; }
-		.chips i { background: CanvasText; forced-color-adjust: none; }
 	}
 </style>

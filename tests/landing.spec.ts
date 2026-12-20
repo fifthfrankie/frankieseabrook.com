@@ -4,14 +4,13 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
 	await expect(page.locator('.role')).toBeVisible();
-	// Internal links are the three pages; everything else leaves for documentation.
-	await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('link')).toHaveText(['Home', 'Work']);
+	// Every link leaves for documentation.
 	for (const link of await page.getByRole('main').getByRole('link').all()) {
 		await expect(link).toHaveAttribute('href', /^https:\/\//);
 		await expect(link).toHaveAttribute('rel', 'noopener');
 	}
 
-	for (const path of ['/portfolio/', '/cv/', '/blog/', '/blog/hello-world/', '/charles/', '/Frankie_Seabrook_CV.pdf']) {
+	for (const path of ['/work/', '/portfolio/', '/cv/', '/blog/', '/blog/hello-world/', '/charles/', '/Frankie_Seabrook_CV.pdf']) {
 		expect((await request.get(path)).status(), path).toBe(404);
 	}
 });
@@ -51,22 +50,6 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
 	});
 }
 
-test('the command menu filters and jumps to a section', async ({ page }) => {
-	await page.goto('/');
-	const menu = page.getByRole('dialog', { name: 'Command menu' });
-	await page.keyboard.press('Control+k');
-	await page.keyboard.type('kfk');
-	await expect(menu.getByRole('button')).toHaveText(['Kafka: ingest']);
-	await page.keyboard.press('Enter');
-	await expect(menu).toBeHidden();
-	await expect(page).toHaveURL(/\/work\/#ingest$/);
-	await expect(page.getByRole('heading', { name: 'Ingest' })).toBeInViewport();
-
-	await page.keyboard.press('Control+k');
-	await page.keyboard.press('Escape');
-	await expect(menu).toBeHidden();
-});
-
 test('the slug settles after decoding', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
@@ -77,25 +60,9 @@ test('the slug settles after decoding', async ({ page }) => {
 
 test('does not scroll sideways on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 700 });
-	for (const path of ['/', '/work/']) {
-		await page.goto(path);
-		await page.mouse.wheel(2000, 0);
-		expect(await page.evaluate(() => [document.documentElement.scrollWidth, scrollX]), path).toEqual([320, 0]);
-	}
-});
-
-test('the thesis stays pinned and a tag reveals its note', async ({ page }) => {
-	await page.goto('/work/');
-	const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
-	const [thesis, rows] = [await box('#pipeline .thesis'), await box('#pipeline .rows')];
-	expect(rows.x).toBeGreaterThan(thesis.x + thesis.width);
-	await page.locator('#analyse').scrollIntoViewIfNeeded();
-	await expect(page.getByRole('heading', { name: 'How data moves' })).toBeInViewport();
-
-	const note = page.getByText('Models live in version control', { exact: false });
-	await expect(note).toBeHidden();
-	await page.getByText('[tested]').focus();
-	await expect(note).toBeVisible();
+	await page.goto('/');
+	await page.mouse.wheel(2000, 0);
+	expect(await page.evaluate(() => [document.documentElement.scrollWidth, scrollX])).toEqual([320, 0]);
 });
 
 test('hovering the name charges it', async ({ page }) => {
@@ -118,17 +85,6 @@ test('a tool links to its docs, and the dots stay off logos', async ({ page }) =
 	await expect(dots).toBeHidden();
 	await page.mouse.move(5, 5);
 	await expect(dots).toBeVisible();
-});
-
-test('the navbar opens each page and leads home', async ({ page }) => {
-	await page.goto('/');
-	const nav = page.getByRole('navigation', { name: 'Pages' });
-	await nav.getByRole('link', { name: 'Work' }).press('Enter');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Semantic layers');
-	await expect(page.getByRole('heading', { name: 'How data moves' })).toBeAttached();
-	await expect(nav.getByRole('link', { name: 'Work' })).toHaveAttribute('aria-current', 'page');
-	await nav.getByRole('link', { name: 'Home' }).press('Enter');
-	await expect(page.locator('#terminal')).toContainText('whoami');
 });
 
 test('the waves move, even under Reduce Motion, and can be paused', async ({ page }) => {
@@ -180,4 +136,14 @@ test('a tool turns into a dashed outline on focus', async ({ page }) => {
 	await page.keyboard.press('Shift+Tab');
 	await page.keyboard.press('Tab');
 	await expect(art).toHaveCSS('stroke-dasharray', '3px, 1.5px');
+});
+
+test('the command menu opens, filters and closes', async ({ page }) => {
+	await page.goto('/');
+	const menu = page.getByRole('dialog', { name: 'Command menu' });
+	await page.keyboard.press('Control+k');
+	await page.keyboard.type('pause');
+	await expect(menu.getByRole('button')).toHaveText(['Pause or play the motion']);
+	await page.keyboard.press('Escape');
+	await expect(menu).toBeHidden();
 });
