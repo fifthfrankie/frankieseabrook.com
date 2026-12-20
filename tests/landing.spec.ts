@@ -37,18 +37,30 @@ test('switches through all four Geist themes with the keyboard', async ({ page }
 	await expect(sans).toBeChecked();
 });
 
-test('inspects a token and recalculates attention with temperature', async ({ page }) => {
+test('learns the pattern and adapts to a clicked point, then starts over', async ({ page }) => {
 	await page.goto('/');
-	const demo = page.getByRole('region', { name: 'Attention map' });
-	const reading = demo.getByRole('status').filter({ hasText: 'attends most to' });
-	await expect(reading).toContainText('“learn” attends most to “systems” (48%)');
+	const demo = page.getByRole('region', { name: 'Watch a neural network learn' });
+	const score = demo.getByRole('status');
+	const field = demo.getByRole('application');
+	await expect(score).toHaveText('Gets 60 of 60 points right.', { timeout: 20_000 });
 
-	await demo.getByRole('button', { name: 'Build', exact: true }).click();
-	await expect(reading).toContainText('“Build” attends most to “systems” (43%)');
+	await field.click({ position: { x: 20, y: 20 } });
+	await expect(score).toHaveText(/of 61 points right/, { timeout: 20_000 });
 
-	const temperature = demo.getByRole('slider', { name: 'Temperature' });
-	await temperature.press('Home');
-	await expect(demo.locator('output')).toHaveText('0.5');
-	await expect(reading).toContainText('“Build” attends most to “systems” (55%)');
-	await expect(demo.getByRole('row').filter({ has: page.getByRole('button', { name: 'Build', exact: true }) }).getByRole('cell').nth(1)).toHaveText('55%');
+	await demo.getByRole('button', { name: 'Start over' }).click();
+	await expect(score).toHaveText('Gets 60 of 60 points right.', { timeout: 20_000 });
+});
+
+test('adds a point from the keyboard', async ({ page }) => {
+	await page.goto('/');
+	const demo = page.getByRole('region', { name: 'Watch a neural network learn' });
+	const field = demo.getByRole('application');
+
+	await demo.getByRole('radio', { name: 'Circle' }).focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(demo.getByRole('radio', { name: 'Square' })).toBeChecked();
+	await field.focus();
+	await field.press('ArrowLeft');
+	await field.press('Enter');
+	await expect(demo.getByRole('status')).toHaveText(/of 61 points right/, { timeout: 20_000 });
 });
