@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('shows only the landing page and retires the old routes', async ({ page, request }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
-	await expect(page.getByRole('main').getByText('AI Engineering Lead', { exact: true })).toHaveText('AI Engineering Lead');
+	await expect(page.getByRole('main').getByText('Data & AI Engineering Manager', { exact: true })).toBeVisible();
 	await expect(page.getByRole('link')).toHaveCount(0);
 
 	for (const path of ['/portfolio/', '/cv/', '/blog/', '/blog/hello-world/', '/charles/', '/Frankie_Seabrook_CV.pdf']) {
@@ -39,26 +39,26 @@ test('switches through all four Geist themes with the keyboard', async ({ page }
 
 test('lists the tech stack with a logo for each', async ({ page, request }) => {
 	await page.goto('/');
-	const list = page.getByRole('list', { name: 'Tech stack' });
-	await expect(list.locator('.name')).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
-	for (const logo of await list.locator('.logo').all()) {
+	const tools = page.getByRole('group', { name: 'Tech stack' });
+	await expect(tools.locator('.name')).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
+	for (const logo of await tools.locator('.logo').all()) {
 		const path = (await logo.getAttribute('style'))!.match(/\/logos\/\w+\.svg/)![0];
 		expect((await request.get(path)).status(), path).toBe(200);
 	}
 });
 
-test('expands one tool at a time by click and keyboard', async ({ page }) => {
+test('picking a tool lights its layer by click and keyboard', async ({ page }) => {
 	await page.goto('/');
-	const databricks = page.getByText('Lakehouse for data pipelines and models.');
-	const kafka = page.getByText('Streams events between systems as they happen.');
-	await expect(databricks).toBeVisible();
-	await expect(kafka).toBeHidden();
+	const caption = page.getByRole('status');
+	const active = page.locator('g.active text');
+	await expect(active).toHaveText('Transform');
 
-	await page.locator('summary', { hasText: 'Kafka' }).click();
-	await expect(kafka).toBeVisible();
-	await expect(databricks).toBeHidden();
+	const kafka = page.getByRole('radio', { name: 'Kafka' });
+	await kafka.click();
+	await expect(caption).toHaveText('Streams events between systems as they happen.');
+	await expect(active).toHaveText('Ingest');
 
-	await page.locator('summary', { hasText: 'Databricks' }).press('Enter');
-	await expect(databricks).toBeVisible();
-	await expect(kafka).toBeHidden();
+	await kafka.press('ArrowRight');
+	await expect(page.getByRole('radio', { name: 'Airflow' })).toBeChecked();
+	await expect(caption).toHaveText('Schedules and monitors pipelines.');
 });
