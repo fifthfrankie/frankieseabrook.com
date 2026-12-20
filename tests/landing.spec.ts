@@ -14,6 +14,8 @@ test('shows the landing page and keeps the old routes retired', async ({ page, r
 });
 
 test('loads a single small local font and no external scripts or styles', async ({ page, request }) => {
+	// Netlify injects its feedback toolbar into Deploy Previews.
+	await page.route('**/.netlify/scripts/cdp', (route) => route.abort());
 	await page.goto('/');
 	const heading = page.getByRole('heading', { level: 1 });
 	await expect(heading).toHaveCSS('font-family', /^Geist,/);
@@ -23,7 +25,7 @@ test('loads a single small local font and no external scripts or styles', async 
 		await document.fonts.ready;
 		return performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname);
 	});
-	expect(assets.filter((name) => name !== '/brand-icon.png')).toEqual(['/fonts/geist-latin-650.woff2']);
+	expect(assets.filter((name) => !['/brand-icon.png', '/.netlify/scripts/cdp'].includes(name))).toEqual(['/fonts/geist-latin-650.woff2']);
 	const font = await request.get('/fonts/geist-latin-650.woff2');
 	expect(font.ok()).toBe(true);
 	expect((await font.body()).length).toBeLessThan(12_000);
