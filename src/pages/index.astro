@@ -1,10 +1,32 @@
 ---
-// [logo file, name]
+// [logo file, name, official docs]
 const stack = [
-	['databricks', 'Databricks'], ['sql', 'SQL'], ['python', 'Python'],
-	['r', 'R'], ['apachekafka', 'Kafka'], ['apacheairflow', 'Airflow'],
-	['terraform', 'Terraform'], ['snowflake', 'Snowflake'], ['dbt', 'dbt'],
+	['databricks', 'Databricks', 'https://docs.databricks.com/'],
+	['sql', 'SQL', 'https://www.postgresql.org/docs/current/sql.html'],
+	['python', 'Python', 'https://docs.python.org/3/'],
+	['r', 'R', 'https://cran.r-project.org/manuals.html'],
+	['apachekafka', 'Kafka', 'https://kafka.apache.org/documentation/'],
+	['apacheairflow', 'Airflow', 'https://airflow.apache.org/docs/'],
+	['terraform', 'Terraform', 'https://developer.hashicorp.com/terraform/docs'],
+	['snowflake', 'Snowflake', 'https://docs.snowflake.com/'],
+	['dbt', 'dbt', 'https://docs.getdbt.com/'],
 ];
+const find = (name: string) => stack.find((tool) => tool[1] === name)!;
+
+// Current work: one definition of each metric, and two ways to ask for it.
+const semantics = [
+	{ title: 'Central semantic layers', text: 'Metric views in Databricks hold each definition once. Apache Ossie, now incubating, is an open format for sharing them between tools.', links: [['Metric views', 'https://docs.databricks.com/aws/en/metric-views/'], ['Apache Ossie', 'https://ossie.apache.org/']] },
+	{ title: 'Genie agents', text: 'Building Genie agents in Databricks, so people can question governed data in plain English.', links: [['Genie agents', 'https://docs.databricks.com/aws/en/genie/']] },
+	{ title: 'Custom harnesses', text: 'External harnesses for chat with company data, built around that company’s own language and rules.', links: [] },
+];
+const metricView = `version: 1.1
+source: analytics.sales.stg_orders
+dimensions:
+  - name: month
+    expr: date_trunc('MONTH', created_at)
+measures:
+  - name: revenue
+    expr: SUM(amount)`;
 
 // The path data takes through a platform, and the tools used at each step.
 const stages = [
@@ -13,7 +35,7 @@ const stages = [
 	{ id: 'analyse', tag: 'notebooks', note: 'Python and R read the modelled tables, not the raw ones.', title: 'Analyse', text: 'Turn it into answers and models.', tools: ['Python', 'R'] },
 	{ id: 'infrastructure', tag: 'as code', note: 'Environments are reviewed like any other change.', title: 'Infrastructure', text: 'Define all of it as code, so it can be rebuilt.', tools: ['Terraform'] },
 ];
-const logo = (name: string) => `--logo: url("/logos/${stack.find((tool) => tool[1] === name)![0]}.svg")`;
+const logo = (file: string) => `--logo: url("/logos/${file}.svg")`;
 
 const before = `-- monthly_revenue_v7_final.sql
 SELECT date_trunc('month', created_at) AS month,
@@ -42,6 +64,7 @@ const session = [
 
 const commands = [
 	['top', 'Go to the top'],
+	['semantics', 'Semantic layers and chat with data'],
 	['pipeline', 'See how data moves'],
 	['compare', 'Compare before and after'],
 	['terminal', 'Open the terminal'],
@@ -69,10 +92,34 @@ const commands = [
 				<p class="role">Data &amp; AI Engineering Manager</p>
 				<p class="slug" data-decode>&gt;&gt; ingest-transform-analyse</p>
 				<ul aria-label="Tech stack">
-					{stack.map(([file, name]) => (
-						<li><span style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span>{name}</li>
+					{stack.map(([file, name, href]) => (
+						<li><a href={href} target="_blank" rel="noopener" data-logo={file}><span style={logo(file)} aria-hidden="true"></span>{name}</a></li>
 					))}
 				</ul>
+			</section>
+
+			<section id="semantics" class="split" aria-labelledby="semantics-title">
+				<div class="thesis">
+					<h2 id="semantics-title">Semantic layers</h2>
+					<p>Define a metric once, then let every dashboard, notebook and chat ask for it the same way.</p>
+				</div>
+				<ol class="rows">
+					{semantics.map((item) => (
+						<li class="row">
+							<h3>{item.title}</h3>
+							<p>{item.text}</p>
+							{item.links.length > 0 && (
+								<div class="chips">
+									{item.links.map(([name, href]) => <a class="doc" href={href} target="_blank" rel="noopener">{name}</a>)}
+								</div>
+							)}
+						</li>
+					))}
+				</ol>
+				<figure class="card">
+					<figcaption>A metric view, as an example and not client code</figcaption>
+					<pre tabindex="0"><code>{metricView}</code></pre>
+				</figure>
 			</section>
 
 			<section id="pipeline" class="split" aria-labelledby="pipeline-title">
@@ -91,7 +138,7 @@ const commands = [
 							<span class="note" role="tooltip" id={`${stage.id}-note`}>{stage.note}</span>
 							<p>{stage.text}</p>
 							<div class="chips">
-								{stage.tools.map((tool) => <span><i style={logo(tool)} aria-hidden="true"></i>{tool}</span>)}
+								{stage.tools.map(find).map(([file, name, href]) => <a href={href} target="_blank" rel="noopener" data-logo={file}><i style={logo(file)} aria-hidden="true"></i>{name}</a>)}
 							</div>
 						</li>
 					))}
@@ -193,6 +240,24 @@ const commands = [
 				spawn(clientX, clientY, 2);
 			});
 			addEventListener('pointerdown', ({ clientX, clientY }) => spawn(clientX, clientY, 12));
+
+			// Over a tool (pointer or keyboard), the patch of dots takes the shape of its logo.
+			for (const link of document.querySelectorAll<HTMLElement>('[data-logo]')) {
+				const show = () => {
+					document.body.style.setProperty('--mark', `url("/logos/${link.dataset.logo}.svg")`);
+					document.body.classList.add('marked');
+				};
+				const hide = () => document.body.classList.remove('marked');
+				link.addEventListener('pointerenter', show);
+				link.addEventListener('pointerleave', hide);
+				link.addEventListener('focus', () => {
+					const box = link.getBoundingClientRect();
+					document.body.style.setProperty('--x', `${box.x + box.width / 2}px`);
+					document.body.style.setProperty('--y', `${box.y + box.height / 2}px`);
+					show();
+				});
+				link.addEventListener('blur', hide);
+			}
 
 			for (const card of document.querySelectorAll<HTMLElement>('.card')) {
 				card.addEventListener('pointermove', ({ clientX, clientY }) => {
@@ -297,10 +362,10 @@ const commands = [
 
 	/* Type: Geist carries headings and prose. Geist Mono carries proof: tags, figures, code. */
 	body {
-		--paper: #161a2c;
-		--ink: #f5f3ff;
-		--muted: #b9b7cf;
-		--accent: #cbc4ff;
+		--paper: #0e2128;
+		--ink: #eef4f1;
+		--muted: #9fb5b6;
+		--accent: #f2b84b;
 		--line: color-mix(in srgb, var(--ink) 18%, transparent);
 		--grid: color-mix(in srgb, var(--ink) 4%, transparent);
 		--mono: "Geist Mono", ui-monospace, monospace;
@@ -327,7 +392,12 @@ const commands = [
 	body::before {
 		content: "";
 		background: radial-gradient(circle, var(--accent) 1.5px, transparent 2px) -14px -14px / 28px 28px;
-		mask: radial-gradient(12rem at var(--x, -20rem) var(--y, -20rem), #000, transparent);
+		mask: radial-gradient(7rem at var(--x, -20rem) var(--y, -20rem), #000, transparent);
+	}
+	body.marked::before {
+		background: radial-gradient(circle, var(--accent) 1.5px, transparent 2px) 0 0 / 6px 6px;
+		mask: var(--mark) no-repeat calc(var(--x, -20rem) - 4.5rem) calc(var(--y, -20rem) - 4.5rem) / 9rem 9rem;
+		opacity: .6;
 	}
 
 	header, main { width: var(--page); margin-inline: auto; }
@@ -348,7 +418,8 @@ const commands = [
 	.role { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--ink); font-size: clamp(1.25rem, 2.4vw, 1.75rem); letter-spacing: -.02em; }
 	.slug { margin-top: .25rem; color: var(--accent); font-size: .8rem; }
 	.hero ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-top: 3rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-	.hero li { display: flex; flex-direction: column; gap: 1.5rem; padding: .75rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: .7rem; }
+	.hero li { display: flex; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: .7rem; }
+	.hero a { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; padding: .75rem; }
 	.hero li span { width: 1.75rem; height: 1.75rem; background: currentColor; mask: var(--logo) left center / contain no-repeat; }
 
 	/* Every section: a hairline, a heading column and a content column. */
@@ -377,8 +448,14 @@ const commands = [
 	.row:first-child .note { top: 2.5rem; }
 	.title:has(sup:hover, sup:focus) + .note { visibility: visible; clip-path: inset(0); }
 	.chips { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; font-size: .75rem; }
-	.chips span { display: flex; align-items: center; gap: .5rem; }
+	.chips a { display: flex; align-items: center; gap: .5rem; }
 	.chips i { width: 1rem; height: 1rem; background: currentColor; mask: var(--logo) center / contain no-repeat; }
+
+	a { color: inherit; text-decoration: none; transition: color .2s; }
+	.chips a { min-height: 24px; }
+	a:hover, a:focus-visible { color: var(--accent); }
+	.doc { text-decoration: underline; text-underline-offset: .3em; }
+	.split > figure { margin-top: 1rem; }
 
 	/* Code comparison and terminal */
 	.card { min-width: 0; padding: 1.25rem; border: 1px solid var(--line); background: radial-gradient(16rem at var(--mx, -20rem) var(--my, -20rem), color-mix(in srgb, var(--accent) 16%, transparent), transparent), var(--paper); }
