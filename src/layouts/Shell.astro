@@ -251,9 +251,9 @@ const commands = [
 					far = near;
 				}
 			}
-			// Still under Reduce Motion, and pausable from the command menu.
+			// Moves even under Reduce Motion, by choice; the command menu pauses it.
 			function tide(now: number) {
-				if (!paused && !still.matches && now - drawn > 33) {
+				if (!paused && now - drawn > 33) {
 					drawn = now;
 					clock += .025;
 					camera.x += (aim.x - camera.x) * .06;

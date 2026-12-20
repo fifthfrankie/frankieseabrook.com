@@ -124,24 +124,19 @@ test('the navbar opens each page and leads home', async ({ page }) => {
 	await expect(page.locator('#terminal')).toContainText('whoami');
 });
 
-test('the waves move, can be paused, and hold still under Reduce Motion', async ({ page }) => {
+test('the waves move, even under Reduce Motion, and can be paused', async ({ page }) => {
 	const moving = () => page.evaluate(async () => {
 		const sea = document.querySelector<HTMLCanvasElement>('.waves')!;
 		const first = sea.toDataURL();
 		await new Promise((done) => setTimeout(done, 300));
 		return sea.toDataURL() !== first;
 	});
-	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto('/');
 	await expect.poll(moving).toBe(true);
 	await page.keyboard.press('Control+k');
 	await page.getByRole('button', { name: 'Pause or play the background' }).click();
 	await expect.poll(moving).toBe(false);
-	await page.reload();
-	expect(await moving()).toBe(false);
-
-	await page.evaluate(() => localStorage.clear());
-	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.reload();
 	expect(await moving()).toBe(false);
 });
