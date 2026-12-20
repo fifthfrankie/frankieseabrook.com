@@ -4,8 +4,9 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
 	await expect(page.locator('.role')).toBeVisible();
-	// The only links leave for documentation; none point at retired pages.
-	for (const link of await page.getByRole('link').all()) {
+	// Internal links are the three pages; everything else leaves for documentation.
+	await expect(page.getByRole('navigation', { name: 'Pages' }).getByRole('link')).toHaveText(['Home', 'Semantic layers', 'How data moves']);
+	for (const link of await page.getByRole('main').getByRole('link').all()) {
 		await expect(link).toHaveAttribute('href', /^https:\/\//);
 		await expect(link).toHaveAttribute('rel', 'noopener');
 	}
@@ -60,6 +61,7 @@ test('the command menu filters and jumps to a section', async ({ page }) => {
 	await expect(menu.getByRole('button')).toHaveText(['Kafka: ingest']);
 	await page.keyboard.press('Enter');
 	await expect(menu).toBeHidden();
+	await expect(page).toHaveURL(/\/how-data-moves\/#ingest$/);
 	await expect(page.getByRole('heading', { name: 'Ingest' })).toBeInViewport();
 
 	await page.getByRole('button', { name: /Search/ }).click();
@@ -77,17 +79,17 @@ test('the slug settles after decoding', async ({ page }) => {
 
 test('does not scroll sideways on a phone', async ({ page }) => {
 	await page.setViewportSize({ width: 320, height: 700 });
-	await page.goto('/');
-	await page.mouse.wheel(2000, 0);
-	expect(await page.evaluate(() => [document.documentElement.scrollWidth, scrollX])).toEqual([320, 0]);
+	for (const path of ['/', '/semantic-layers/', '/how-data-moves/']) {
+		await page.goto(path);
+		await page.mouse.wheel(2000, 0);
+		expect(await page.evaluate(() => [document.documentElement.scrollWidth, scrollX]), path).toEqual([320, 0]);
+	}
 });
 
 test('the thesis stays pinned and a tag reveals its note', async ({ page }) => {
-	await page.goto('/');
-	// The heading column sits to the left of the rows, on the same left edge as the name.
-	const left = async (selector: string) => (await page.locator(selector).boundingBox())!;
-	const [name, thesis, rows] = [await left('h1'), await left('#pipeline .thesis'), await left('#pipeline .rows')];
-	expect(thesis.x).toBe(name.x);
+	await page.goto('/how-data-moves/');
+	const box = async (selector: string) => (await page.locator(selector).boundingBox())!;
+	const [thesis, rows] = [await box('.thesis'), await box('.rows')];
 	expect(rows.x).toBeGreaterThan(thesis.x + thesis.width);
 	await page.locator('#analyse').scrollIntoViewIfNeeded();
 	await expect(page.getByRole('heading', { name: 'How data moves' })).toBeInViewport();
@@ -108,4 +110,17 @@ test('a tool links to its docs and shapes the spotlight', async ({ page }) => {
 	await expect(page.locator('body')).not.toHaveClass('marked');
 	await tool.focus();
 	await expect(page.locator('body')).toHaveClass('marked');
+});
+
+test('the navbar opens each page and leads home', async ({ page }) => {
+	await page.goto('/');
+	const nav = page.getByRole('navigation', { name: 'Pages' });
+	for (const name of ['Semantic layers', 'How data moves']) {
+		// Keyboard activation: the dev server's toolbar covers the bottom of the screen.
+		await nav.getByRole('link', { name }).press('Enter');
+		await expect(page.getByRole('heading', { level: 1 })).toHaveText(name);
+		await expect(nav.getByRole('link', { name })).toHaveAttribute('aria-current', 'page');
+	}
+	await nav.getByRole('link', { name: 'Home' }).press('Enter');
+	await expect(page.locator('#terminal')).toContainText('whoami');
 });
