@@ -15,10 +15,11 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	}
 });
 
-test('sets headings in Geist, in lowercase', async ({ page }) => {
+test('sets headings in Geist, with only the name in lowercase', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^Geist,/);
-	await expect(page.locator('body')).toHaveCSS('text-transform', 'lowercase');
+	await expect(page.locator('body')).toHaveCSS('text-transform', 'none');
+	await expect(page.locator('h1')).toHaveCSS('text-transform', 'lowercase');
 	await expect.poll(() => page.evaluate(async () => {
 		await document.fonts.ready;
 		return [...document.fonts].some((face) => face.family.replaceAll('"', '') === 'Geist' && face.status === 'loaded');
@@ -28,9 +29,9 @@ test('sets headings in Geist, in lowercase', async ({ page }) => {
 test('lists the tech stack with a logo for each', async ({ page }) => {
 	await page.goto('/');
 	const items = page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem');
-	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
+	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS Viya']);
 	// Inline artwork, so the outline can be drawn.
-	await expect(items.locator('.mark svg')).toHaveCount(9);
+	await expect(items.locator('.mark svg')).toHaveCount(12);
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
@@ -74,17 +75,28 @@ test('hovering the name charges it', async ({ page }) => {
 	await expect(charge).toHaveAttribute('style', /--hx/);
 });
 
-test('a tool links to its docs, and the dots stay off logos', async ({ page }) => {
+test('a tool is not a link, and the target cursor locks onto it', async ({ page }) => {
 	await page.goto('/');
-	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Databricks' });
-	await expect(tool).toHaveAttribute('href', 'https://docs.databricks.com/');
-	const dots = page.locator('.dots');
+	const list = page.getByRole('list', { name: 'Tech stack' });
+	await expect(list.getByRole('link')).toHaveCount(0);
+	const tool = list.locator('.tool', { hasText: 'Databricks' });
+	const reticle = page.locator('.reticle');
+	await page.mouse.move(900, 100);
+	await expect(reticle).toBeVisible();
+	await expect(page.locator('html')).toHaveClass('targeting');
+	// It comes to rest once the pointer stops.
+	const transform = () => reticle.evaluate((e) => e.style.transform);
+	await page.waitForTimeout(800);
+	const resting = await transform();
+	await page.waitForTimeout(200);
+	expect(await transform()).toBe(resting);
 	await tool.hover();
-	await expect(dots).toBeHidden();
-	await page.getByRole('heading', { level: 1 }).hover();
-	await expect(dots).toBeHidden();
-	await page.mouse.move(5, 5);
-	await expect(dots).toBeVisible();
+	const { width } = (await tool.boundingBox())!;
+	await expect.poll(async () => Math.round((await reticle.boundingBox())!.width)).toBe(Math.round(width + 12));
+	// The command menu gets the normal cursor back.
+	await page.keyboard.press('Control+k');
+	await expect(reticle).toBeHidden();
+	await expect(page.locator('html')).not.toHaveClass('targeting');
 });
 
 test('the waves move, even under Reduce Motion, and can be paused', async ({ page }) => {
@@ -127,14 +139,12 @@ test('the outline rests between bursts and crackles on hover', async ({ page }) 
 	await expect.poll(resting).toBe(true);
 });
 
-test('a tool turns into a dashed outline on focus', async ({ page }) => {
+test('a tool turns into a dashed outline on hover', async ({ page }) => {
 	await page.goto('/');
-	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Python' });
+	const tool = page.getByRole('list', { name: 'Tech stack' }).locator('.tool', { hasText: 'Python' });
 	const art = tool.locator('svg');
 	await expect(art).toHaveCSS('stroke-dasharray', 'none');
-	await tool.focus();
-	await page.keyboard.press('Shift+Tab');
-	await page.keyboard.press('Tab');
+	await tool.hover();
 	await expect(art).toHaveCSS('stroke-dasharray', '3px, 1.5px');
 });
 
@@ -146,4 +156,44 @@ test('the command menu opens, filters and closes', async ({ page }) => {
 	await expect(menu.getByRole('button')).toHaveText(['Pause or play the motion']);
 	await page.keyboard.press('Escape');
 	await expect(menu).toBeHidden();
+});
+
+test('the switch changes theme, names it and remembers it', async ({ page }) => {
+	await page.goto('/');
+	const theme = page.locator('.theme');
+	const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+	await expect(theme).toHaveText('Dark');
+	const dark = await paper();
+	await theme.press('Enter');
+	await expect(theme).toHaveText('Light');
+	await expect(theme).toHaveAccessibleName('Light theme, switch to dark');
+	expect(await paper()).not.toBe(dark);
+	await page.reload();
+	await expect(theme).toHaveText('Light');
+	await theme.click();
+	await expect(theme).toHaveText('Dark');
+	expect(await paper()).toBe(dark);
+});
+
+test('the CV opens as a pop-up and shows one job at a time', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('button', { name: 'View my CV' }).click();
+	const cv = page.getByRole('dialog', { name: 'Curriculum vitae' });
+	await expect(cv.getByText('took Databricks into production')).toBeVisible();
+	await cv.getByText('BI Engineer / Developer').click();
+	await expect(cv.getByText('around 4,000 colleagues')).toBeVisible();
+	await expect(cv.getByText('took Databricks into production')).toBeHidden();
+	await page.keyboard.press('Escape');
+	await expect(cv).toBeHidden();
+});
+
+test('the About pop-up links out, and the initials lead home', async ({ page }) => {
+	await page.goto('/#top');
+	await page.getByRole('button', { name: 'About' }).click();
+	const about = page.getByRole('dialog', { name: 'About' });
+	await expect(about.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/fifthfrankie');
+	await expect(about.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/frankieseabrook/');
+	await about.getByRole('button', { name: 'Close' }).click();
+	await page.getByRole('link', { name: 'Home' }).click();
+	await expect(page).toHaveURL(/\/$/);
 });
