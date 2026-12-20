@@ -23,9 +23,11 @@ const themes = [
 		</main>
 		<div class="theme-switcher" role="group" aria-label="Theme">
 			{themes.map(({ id, label }) => (
-				<label>
-					<input type="radio" name="theme" value={id} checked={id === 'sans'} />
-					<span>{label}</span>
+				<label title={label}>
+					<input type="radio" name="theme" value={id} aria-label={label} checked={id === 'sans'} />
+					<span class="theme-tile" aria-hidden="true">
+						<span class:list={['theme-icon', id]}></span>
+					</span>
 				</label>
 			))}
 		</div>
@@ -142,7 +144,7 @@ const themes = [
 		width: var(--content-width);
 		margin-inline: auto;
 		display: flex;
-		font: 500 .8rem Geist, system-ui, sans-serif;
+		gap: .35rem;
 	}
 
 	.theme-switcher label {
@@ -160,19 +162,85 @@ const themes = [
 		cursor: inherit;
 	}
 
-	.theme-switcher span {
+	.theme-tile {
 		display: grid;
-		min-height: 44px;
-		padding-inline: .85rem;
+		width: 44px;
+		height: 44px;
+		box-sizing: border-box;
 		place-items: center;
-		border-bottom: 1px solid transparent;
+		border: 1px solid transparent;
+		border-radius: 8px;
 	}
 
-	.theme-switcher input:checked + span {
+	.theme-switcher input:checked + .theme-tile {
 		border-color: var(--accent);
 		color: var(--accent);
 	}
 
-	.theme-switcher label:hover span { color: var(--accent); }
-	.theme-switcher input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
+	.theme-switcher label:hover .theme-tile { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+	.theme-switcher input:focus-visible + .theme-tile { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+	.theme-icon {
+		position: relative;
+		display: block;
+		width: 20px;
+		height: 20px;
+	}
+
+	.theme-icon::before, .theme-icon::after {
+		position: absolute;
+		box-sizing: border-box;
+	}
+
+	.theme-icon.sans {
+		background:
+			linear-gradient(currentColor, currentColor) 2px 16px / 4px 3px no-repeat,
+			linear-gradient(currentColor, currentColor) 8px 10px / 4px 9px no-repeat,
+			linear-gradient(currentColor, currentColor) 14px 3px / 4px 16px no-repeat;
+	}
+
+	.theme-icon.serif::before, .theme-icon.serif::after {
+		content: "";
+		top: 4px;
+		width: 10px;
+		height: 13px;
+		border: 1.5px solid;
+	}
+
+	.theme-icon.serif::before { left: 0; border-right: 0; border-radius: 2px 4px 0 2px; transform: skewY(10deg); }
+	.theme-icon.serif::after { right: 0; border-radius: 4px 2px 2px 0; transform: skewY(-10deg); }
+
+	.theme-icon.mono::before {
+		content: "";
+		top: 5px;
+		left: 2px;
+		width: 8px;
+		height: 8px;
+		border: solid;
+		border-width: 1.5px 1.5px 0 0;
+		transform: rotate(45deg);
+	}
+
+	.theme-icon.mono::after {
+		content: "";
+		right: 1px;
+		bottom: 5px;
+		width: 7px;
+		border-bottom: 1.5px solid;
+	}
+
+	.theme-icon.pixel::before {
+		content: "";
+		top: 2px;
+		left: 2px;
+		width: 5px;
+		height: 5px;
+		background: currentColor;
+		box-shadow: 6px 0, 12px 6px, 0 12px, 6px 12px;
+	}
+
+	@media (forced-colors: active) {
+		.theme-icon { color: ButtonText; forced-color-adjust: none; }
+		.theme-switcher input:checked + .theme-tile { border-color: Highlight; }
+	}
 </style>
