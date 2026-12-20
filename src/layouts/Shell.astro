@@ -24,7 +24,7 @@ const commands = [
 		<canvas class="waves" aria-hidden="true"></canvas>
 		<div class="reticle" aria-hidden="true" hidden></div>
 		<div class="reticle-dot" aria-hidden="true" hidden></div>
-		<button class="theme" type="button" role="switch" aria-checked="false">light</button>
+		<button class="theme" type="button"><span>dark</span></button>
 		<main>
 			<slot />
 		</main>
@@ -334,7 +334,10 @@ const commands = [
 			const theme = document.querySelector<HTMLButtonElement>('.theme')!;
 			const root = document.documentElement;
 			function paint() {
-				theme.setAttribute('aria-checked', String(root.dataset.theme === 'light'));
+				// The label names the theme on screen.
+				const [now, next] = root.dataset.theme === 'light' ? ['light', 'dark'] : ['dark', 'light'];
+				theme.firstElementChild!.textContent = now;
+				theme.setAttribute('aria-label', `${now} theme, switch to ${next}`);
 				accent = token('--accent');
 				tint = token('--water');
 				// CSS cannot reach a colour matrix, so the name's glow is set here.
@@ -454,7 +457,9 @@ const commands = [
 
 	.theme { position: absolute; top: 1rem; right: calc((100% - var(--page)) / 2); display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0; border: 0; background: none; font: .7rem "Geist Mono", ui-monospace, monospace; cursor: pointer; }
 	.theme::before { content: ""; width: 2rem; height: 1rem; border: 1px solid var(--ink); background: linear-gradient(var(--accent) 0 0) 2px 50% / .75rem .7rem no-repeat; transition: background-position .2s; }
-	.theme[aria-checked="true"]::before { background-position: calc(100% - 2px) 50%; }
+	html[data-theme="light"] .theme::before { background-position: calc(100% - 2px) 50%; }
+
+	.theme span { min-width: 5ch; text-align: left; }
 
 	main { width: var(--page); margin-inline: auto; padding-top: 4.875rem; }
 	
