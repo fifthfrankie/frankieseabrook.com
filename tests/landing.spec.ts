@@ -100,6 +100,15 @@ test('the thesis stays pinned and a tag reveals its note', async ({ page }) => {
 	await expect(note).toBeVisible();
 });
 
+test('hovering the name charges it', async ({ page }) => {
+	await page.goto('/');
+	const charge = page.locator('.charge');
+	await expect(charge).toHaveCSS('opacity', '0');
+	await page.getByRole('heading', { level: 1 }).hover();
+	await expect(charge).toHaveCSS('opacity', '1');
+	await expect(charge).toHaveAttribute('style', /--hx/);
+});
+
 test('a tool links to its docs and shapes the spotlight', async ({ page }) => {
 	await page.goto('/');
 	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Databricks' });

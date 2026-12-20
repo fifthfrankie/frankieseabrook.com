@@ -268,6 +268,22 @@ const commands = [
 			const zap = document.querySelector<SVGSVGElement>('.zap');
 			if (paused) zap?.pauseAnimations();
 
+			// Hovering the name charges it around the pointer; a press sends the charge outwards.
+			const name = document.querySelector<HTMLElement>('.name');
+			const charge = document.querySelector<HTMLElement>('.charge');
+			if (name && charge) {
+				const track = ({ clientX, clientY }: PointerEvent) => {
+					const box = charge.getBoundingClientRect();
+					charge.style.setProperty('--hx', `${clientX - box.x}px`);
+					charge.style.setProperty('--hy', `${clientY - box.y}px`);
+				};
+				name.addEventListener('pointermove', track);
+				name.addEventListener('pointerdown', (event) => {
+					track(event);
+					charge.animate([{ '--reach': '40px', opacity: 1 }, { '--reach': '700px', opacity: 0 }], { duration: 700, easing: 'ease-out' });
+				});
+			}
+
 			addEventListener('resize', () => {
 				sea.width = innerWidth;
 				sea.height = innerHeight;
@@ -356,6 +372,11 @@ const commands = [
 	.hero h1 { font-size: clamp(2.75rem, 8vw, 6rem); font-weight: 700; letter-spacing: -.055em; line-height: .88; }
 	h1 span { display: block; }
 	.hero h1 { filter: url(#electric); }
+	.name { position: relative; width: fit-content; }
+	@property --reach { syntax: "<length>"; inherits: false; initial-value: 90px; }
+	.charge { position: absolute; inset: 0; font-size: clamp(2.75rem, 8vw, 6rem); font-weight: 700; letter-spacing: -.055em; line-height: .88; pointer-events: none; opacity: 0; filter: url(#charged); mask: radial-gradient(circle var(--reach) at var(--hx, 50%) var(--hy, 50%), #000 40%, transparent); }
+	.charge span { display: block; }
+	.name:hover .charge { opacity: 1; }
 	.zap { position: absolute; }
 	.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 2rem; align-items: center; }
 	.role { margin-top: 1.5rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); letter-spacing: -.02em; }
@@ -446,6 +467,7 @@ const commands = [
 	@media (forced-colors: active) {
 		.waves { display: none; }
 		.hero h1 { filter: none; }
+		.charge { display: none; }
 		.hero li span, .chips i { background: CanvasText; forced-color-adjust: none; }
 	}
 </style>
