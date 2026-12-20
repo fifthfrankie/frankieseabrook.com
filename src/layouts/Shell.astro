@@ -1,13 +1,3 @@
----
-
-const { title = 'Frankie Seabrook' } = Astro.props;
-const commands = [
-	['/#top', 'Go to the top'],
-	['/#terminal', 'Open the terminal'],
-	['waves', 'Pause or play the motion'],
-];
----
-
 <!doctype html>
 <html lang="en-GB">
 	<head>
@@ -15,360 +5,51 @@ const commands = [
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="description" content="Frankie Seabrook, Data &amp; AI Engineering Manager." />
 		<link rel="icon" type="image/png" href="/brand-icon.png" />
-		<title>{title}</title>
-		<!-- Before the first paint, so a saved light theme never flashes dark. -->
-		<script is:inline>try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'dark'; } catch {}</script>
+		<link rel="preload" href="/fonts/geist-latin-650.woff2" as="font" type="font/woff2" crossorigin />
+		<title>Frankie Seabrook</title>
+		<script is:inline>
+			try {
+				if (localStorage.getItem('theme') === 'light') document.documentElement.dataset.theme = 'light';
+			} catch {}
+		</script>
 	</head>
 	<body>
-		<canvas aria-hidden="true"></canvas>
-		<canvas class="waves" aria-hidden="true"></canvas>
-		<div class="reticle" aria-hidden="true" hidden></div>
-		<div class="reticle-dot" aria-hidden="true" hidden></div>
-		<a class="home" href="/" aria-label="Home">fs</a>
-		<button class="theme" type="button"><span>Dark</span></button>
+		<header class="site-header">
+			<a class="home" href="/" aria-label="Home">fs</a>
+			<button class="theme" type="button" hidden>Dark</button>
+		</header>
 		<main>
 			<slot />
 		</main>
-		<dialog aria-label="Command menu">
-			<input type="text" aria-label="Search commands" placeholder="Type a command" autocomplete="off" />
-			<div class="results">
-				{commands.map(([target, label]) => <button type="button" data-target={target}>{label}</button>)}
-			</div>
-		</dialog>
 
-		<script>
-			// Pulses run along the grid lines: a burst on load and on tap, a trail behind the pointer.
-			// Each dies within about two seconds, so nothing moves on its own for long.
-			const CELL = 28;
-			const STEP = 4;
-			const canvas = document.querySelector('canvas')!;
-			const context = canvas.getContext('2d')!;
-			const still = matchMedia('(prefers-reduced-motion: reduce)');
-			let pulses: { x: number; y: number; dx: number; dy: number; life: number }[] = [];
-			let fading = 0;
-			let frame = 0;
-
-			// Colours the canvases paint with; read again when the theme changes.
-			const token = (name: string) => getComputedStyle(document.body).getPropertyValue(name);
-			let accent = token('--accent');
-			let tint = token('--water');
-
-			function resize() {
-				canvas.width = innerWidth;
-				canvas.height = innerHeight;
-			}
-
-			function spawn(x: number, y: number, count: number) {
-				if (still.matches) return;
-				for (let i = 0; i < count; i++) {
-					const [dx, dy] = [[1, 0], [-1, 0], [0, 1], [0, -1]][i % 4];
-					pulses.push({ x: Math.round(x / CELL) * CELL, y: Math.round(y / CELL) * CELL, dx, dy, life: 20 + Math.random() * 60 });
-				}
-				pulses = pulses.slice(-120);
-				frame ||= requestAnimationFrame(draw);
-			}
-
-			function draw() {
-				context.globalCompositeOperation = 'destination-out';
-				context.fillStyle = 'rgb(0 0 0 / .12)';
-				context.fillRect(0, 0, innerWidth, innerHeight);
-				context.globalCompositeOperation = 'source-over';
-				context.fillStyle = accent;
-				for (const pulse of pulses) {
-					if (pulse.x % CELL === 0 && pulse.y % CELL === 0 && Math.random() < .35) {
-						const turn = Math.random() < .5 ? 1 : -1;
-						[pulse.dx, pulse.dy] = [pulse.dy * turn, pulse.dx * turn];
-					}
-					context.fillRect(pulse.x, pulse.y, pulse.dx ? STEP : 1.5, pulse.dy ? STEP : 1.5);
-					pulse.x += pulse.dx * STEP;
-					pulse.y += pulse.dy * STEP;
-					pulse.life--;
-				}
-				pulses = pulses.filter((pulse) => pulse.life > 0);
-				fading = pulses.length ? 40 : fading - 1;
-				frame = fading > 0 ? requestAnimationFrame(draw) : 0;
-				if (!frame) context.clearRect(0, 0, innerWidth, innerHeight);
-			}
-
-			// Target cursor, after React Bits: four brackets follow the pointer and snap round a
-			// link or the name. Mouse only; touch keeps the normal behaviour.
-			const reticle = document.querySelector<HTMLElement>('.reticle')!;
-			const dot = document.querySelector<HTMLElement>('.reticle-dot')!;
-			const fine = matchMedia('(hover: hover) and (pointer: fine)');
-			const box = { x: 0, y: 0, w: 36, h: 36 };
-			const pointer = { x: 0, y: 0 };
-			let target: Element | null = null;
-			let aiming = 0;
-			let before = 0;
-
-			function show(on: boolean) {
-				reticle.hidden = dot.hidden = !on;
-				document.documentElement.classList.toggle('targeting', on);
-			}
-			function steer(now: number) {
-				const dt = before ? Math.min(.05, (now - before) / 1000) : .016;
-				before = now;
-				const rect = target?.getBoundingClientRect();
-				const goal = { x: pointer.x, y: pointer.y, w: 36, h: 36 };
-				if (rect) {
-					const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
-					// Lean a little towards the pointer while locked.
-					Object.assign(goal, { x: cx + (pointer.x - cx) * .08, y: cy + (pointer.y - cy) * .08, w: rect.width + 12, h: rect.height + 12 });
-				}
-				const ease = 1 - Math.exp(-dt * (rect ? 18 : 40));
-				let gap = 0;
-				for (const key of ['x', 'y', 'w', 'h'] as const) {
-					box[key] += (goal[key] - box[key]) * ease;
-					gap += Math.abs(goal[key] - box[key]);
-				}
-				reticle.style.width = `${box.w}px`;
-				reticle.style.height = `${box.h}px`;
-				reticle.style.transform = `translate(${box.x - box.w / 2}px, ${box.y - box.h / 2}px)`;
-				// Rest once nothing is left to move.
-				aiming = !reticle.hidden && gap > .1 ? requestAnimationFrame(steer) : 0;
-				if (!aiming) before = 0;
-			}
-
-			let last = 0;
-			addEventListener('pointermove', ({ target: node, pointerType, clientX, clientY, timeStamp }) => {
-				const element = node as Element;
-				pointer.x = clientX;
-				pointer.y = clientY;
-				// The command menu keeps the normal cursor: the brackets cannot draw over it.
-				const on = pointerType === 'mouse' && fine.matches && !element.closest('dialog');
-				if (on && reticle.hidden) Object.assign(box, pointer);
-				show(on);
-				target = element.closest('.hero .tool, .name, .theme, .home, .open button');
-				dot.style.translate = `${clientX}px ${clientY}px`;
-				if (on) aiming ||= requestAnimationFrame(steer);
-				// No pulses over the name or a tool.
-				if (target || timeStamp - last < 90) return;
-				last = timeStamp;
-				spawn(clientX, clientY, 2);
-			});
-			document.documentElement.addEventListener('pointerleave', () => show(false));
-			addEventListener('pointerdown', () => reticle.classList.add('pressed'));
-			addEventListener('pointerup', () => reticle.classList.remove('pressed'));
-			addEventListener('pointerdown', ({ clientX, clientY }) => spawn(clientX, clientY, 12));
-
-			for (const card of document.querySelectorAll<HTMLElement>('.card')) {
-				card.addEventListener('pointermove', ({ clientX, clientY }) => {
-					const box = card.getBoundingClientRect();
-					card.style.setProperty('--mx', `${clientX - box.x}px`);
-					card.style.setProperty('--my', `${clientY - box.y}px`);
-				});
-			}
-
-			// Resolve text from code-like glyphs into plain words, on load and on hover.
-			function decoder(trigger: Element, targets: Element[]) {
-				const words = targets.map((target) => ({ target, text: target.textContent! }));
-				const length = Math.max(...words.map(({ text }) => text.length));
-				let timer = 0;
-				function run() {
-					if (still.matches || timer) return;
-					let settled = 0;
-					timer = window.setInterval(() => {
-						settled += length / 16;
-						for (const { target, text } of words) {
-							target.textContent = [...text].map((letter, i) => (
-								i < settled ? letter : '0123456789abcdef<>/{}'[Math.floor(Math.random() * 21)]
-							)).join('');
-						}
-						if (settled >= length) timer = clearInterval(timer) ?? 0;
-					}, 40);
-				}
-				trigger.addEventListener('pointerenter', run);
-				run();
-			}
-			for (const slug of document.querySelectorAll('[data-decode]')) decoder(slug, [slug]);
-
-			const terminal = document.querySelector('.terminal');
-			if (terminal) new IntersectionObserver(([entry], observer) => {
-				if (!entry.isIntersecting) return;
-				entry.target.classList.add('typed');
-				observer.disconnect();
-			}).observe(terminal);
-
-			// Command menu.
-			const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-label="Command menu"]')!;
-			// An open panel covers the brackets, so hand the normal cursor back.
-			addEventListener('click', (event) => (event.target as Element).closest('[data-open]') && show(false));
-			const search = dialog.querySelector('input')!;
-			const results = [...dialog.querySelectorAll<HTMLButtonElement>('.results button')];
-			const shown = () => results.filter((result) => !result.hidden);
-			function filter() {
-				// Letters in order, gaps allowed.
-				const pattern = new RegExp([...search.value].map((c) => c.replace(/[^\w\s]/, '\\$&')).join('.*'), 'i');
-				for (const result of results) result.hidden = !pattern.test(result.textContent!);
-			}
-			function open() {
-				search.value = '';
-				filter();
-				show(false);
-				dialog.showModal();
-			}
-			addEventListener('keydown', (event) => {
-				if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
-					event.preventDefault();
-					if (dialog.open) dialog.close();
-					else open();
-				}
-			});
-			search.addEventListener('input', filter);
-			dialog.addEventListener('keydown', (event) => {
-				const list = shown();
-				if (event.key === 'Enter' && event.target === search) {
-					event.preventDefault();
-					list[0]?.click();
-				}
-				const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
-				if (!step) return;
-				event.preventDefault();
-				const at = list.indexOf(document.activeElement as HTMLButtonElement);
-				list[(at + step + list.length) % list.length]?.focus();
-			});
-			dialog.addEventListener('click', (event) => {
-				const target = (event.target as HTMLElement).dataset.target;
-				if (target || event.target === dialog) dialog.close();
-				if (target === 'waves') toggle();
-				else if (target) location.assign(target);
-			});
-
-			// Low-poly water: a plane of triangles in perspective, shaded by slope.
-			const sea = document.querySelector<HTMLCanvasElement>('.waves')!;
-			const water = sea.getContext('2d')!;
-			let paused = sessionStorage.getItem('paused') === 'yes';
-			let clock = 0;
-			let drawn = 0;
-			// The camera eases towards the pointer: -1 to 1 across and down the window.
-			const camera = { x: 0, y: 0 };
-			const aim = { x: 0, y: 0 };
-			addEventListener('pointermove', ({ clientX, clientY }) => {
-				aim.x = clientX / innerWidth * 2 - 1;
-				aim.y = clientY / innerHeight * 2 - 1;
-			});
-			function waves() {
-				const { width, height } = sea;
-				const half = Math.ceil(13 * width / height / 1.5) + 4;
-				const row = (z: number) => Array.from({ length: half * 2 + 1 }, (_, i) => {
-					const x = (i - half) * 1.5;
-					const y = .6 * Math.sin(x * .5 + clock) + .4 * Math.sin(z * .7 + clock * 1.3) + .3 * Math.sin((x + z) * .9 - clock * .7);
-					return [width / 2 + (x - camera.x * 3) * height / z, height * ((6 - camera.y - y) / z - .3), y];
-				});
-				// Every face is the same colour, so faces of one shade can share a path, in any order.
-				const shades = Array.from({ length: 9 }, () => new Path2D());
-				const face = (a: number[], b: number[], c: number[]) => {
-					const light = b[2] - a[2] + .6 * (c[2] - a[2]);
-					const shade = shades[Math.round(Math.min(8, Math.max(0, (.04 + light * .045) * 80)))];
-					shade.moveTo(a[0], a[1]);
-					shade.lineTo(b[0], b[1]);
-					shade.lineTo(c[0], c[1]);
-					shade.closePath();
-				};
-				water.clearRect(0, 0, width, height);
-				let far = row(26);
-				for (let z = 25; z >= 3; z--) {
-					const near = row(z);
-					for (let i = 0; i < half * 2; i++) {
-						face(far[i], far[i + 1], near[i]);
-						face(far[i + 1], near[i + 1], near[i]);
-					}
-					far = near;
-				}
-				shades.forEach((shade, i) => {
-					water.fillStyle = `rgb(${tint} / ${i / 80})`;
-					water.fill(shade);
-				});
-			}
-			// Moves even under Reduce Motion, by choice; the command menu pauses it.
-			function tide(now: number) {
-				// Nothing to redraw while a panel covers the water.
-				if (!paused && now - drawn > 40 && !document.querySelector('dialog[open]')) {
-					drawn = now;
-					clock += .033;
-					camera.x += (aim.x - camera.x) * .06;
-					camera.y += (aim.y - camera.y) * .06;
-					waves();
-				}
-				requestAnimationFrame(tide);
-			}
-
-			const zap = document.querySelector<SVGSVGElement>('.zap');
-			// Redrawing the outline was most of the page's GPU load, so it crackles in short
-			// bursts and while hovered, and holds still in between.
-			let calm = 0;
-			function crackle(ms = 900) {
-				if (!zap || paused) return;
-				zap.unpauseAnimations();
-				clearTimeout(calm);
-				if (!document.querySelector('.name:hover')) calm = window.setTimeout(() => zap.pauseAnimations(), ms);
-			}
-			if (zap) {
-				zap.pauseAnimations();
-				crackle(1500);
-				setInterval(crackle, 6000);
-			}
-			function toggle() {
-				paused = !paused;
-				sessionStorage.setItem('paused', paused ? 'yes' : 'no');
-				if (paused) zap?.pauseAnimations();
-				else crackle();
-			}
-
-			// Hovering the name charges it around the pointer; a press sends the charge outwards.
-			const name = document.querySelector<HTMLElement>('.name');
-			const charge = document.querySelector<HTMLElement>('.charge');
-			if (name && charge) {
-				const track = ({ clientX, clientY }: PointerEvent) => {
-					const box = charge.getBoundingClientRect();
-					charge.style.setProperty('--hx', `${clientX - box.x}px`);
-					charge.style.setProperty('--hy', `${clientY - box.y}px`);
-				};
-				name.addEventListener('pointermove', track);
-				name.addEventListener('pointerenter', () => crackle());
-				name.addEventListener('pointerleave', () => crackle(300));
-				name.addEventListener('pointerdown', (event) => {
-					track(event);
-					crackle();
-					charge.animate([{ '--reach': '40px', opacity: 1, visibility: 'visible' }, { '--reach': '700px', opacity: 0, visibility: 'visible' }], { duration: 700, easing: 'ease-out' });
-				});
-			}
-
-			// Light and dark. The choice is remembered on this device.
-			const theme = document.querySelector<HTMLButtonElement>('.theme')!;
+		<script is:inline>
+			const themeButton = document.querySelector('.theme');
 			const root = document.documentElement;
-			function paint() {
-				// The label names the theme on screen.
-				const [now, next] = root.dataset.theme === 'light' ? ['Light', 'Dark'] : ['Dark', 'Light'];
-				theme.firstElementChild!.textContent = now;
-				theme.setAttribute('aria-label', `${now} theme, switch to ${next.toLowerCase()}`);
-				accent = token('--accent');
-				tint = token('--water');
-				// CSS cannot reach a colour matrix, so the name's glow is set here.
-				for (const [id, alpha] of [['#electric', 2], ['#charged', 3]] as const) {
-					const [r, g, b] = token('--glow').trim().split(' ');
-					document.querySelector(`${id} feColorMatrix`)?.setAttribute('values', `0 0 0 0 ${r}  0 0 0 0 ${g}  0 0 0 0 ${b}  0 0 0 ${alpha} 0`);
-				}
-				waves();
+
+			function updateThemeButton() {
+				const light = root.dataset.theme === 'light';
+				themeButton.textContent = light ? 'Light' : 'Dark';
+				themeButton.setAttribute('aria-label', light ? 'Light theme, switch to dark' : 'Dark theme, switch to light');
 			}
-			theme.addEventListener('click', () => {
+
+			updateThemeButton();
+			themeButton.hidden = false;
+			themeButton.addEventListener('click', () => {
 				root.dataset.theme = root.dataset.theme === 'light' ? 'dark' : 'light';
+				updateThemeButton();
 				try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-				paint();
 			});
 
-			addEventListener('resize', () => {
-				sea.width = innerWidth;
-				sea.height = innerHeight;
-				waves();
-			});
-			addEventListener('resize', resize);
-			sea.width = innerWidth;
-			sea.height = innerHeight;
-			paint();
-			requestAnimationFrame(tide);
-			resize();
-			for (let i = 0; i < 8; i++) spawn(Math.random() * innerWidth, Math.random() * innerHeight, 4);
+			for (const button of document.querySelectorAll('[data-open]')) {
+				button.disabled = false;
+				button.addEventListener('click', () => document.getElementById(button.dataset.open).showModal());
+			}
+
+			for (const panel of document.querySelectorAll('dialog')) {
+				panel.addEventListener('click', (event) => {
+					if (event.target === panel) panel.close();
+				});
+			}
 		</script>
 	</body>
 </html>
@@ -376,218 +57,76 @@ const commands = [
 <style is:global>
 	@font-face {
 		font-family: Geist;
-		src: url("/fonts/geist.woff2") format("woff2");
-		font-weight: 100 900;
+		src: url('/fonts/geist-latin-650.woff2') format('woff2');
+		font-weight: 650;
 		font-display: swap;
+		unicode-range: U+0020-007E, U+00A0-00FF, U+2010-2027;
 	}
 
-	@font-face {
-		font-family: "Geist Mono";
-		src: url("/fonts/geist-mono.woff2") format("woff2");
-		font-weight: 100 900;
-		font-display: swap;
-	}
-
-	/* Type: Geist carries headings and prose. Geist Mono carries proof: tags, figures, code. */
-	body {
+	:root {
+		color-scheme: dark;
 		--paper: #0e2128;
 		--ink: #eef4f1;
 		--muted: #9fb5b6;
 		--accent: #f2b84b;
-		--water: 125 195 195;
-		--glow: .25 .85 .85;
-		--bolt: #c9fbf6;
-		--core: #eef4f1;
-		--spark: #fff;
-		color-scheme: dark;
-		--line: color-mix(in srgb, var(--ink) 18%, transparent);
-		--grid: color-mix(in srgb, var(--ink) 4%, transparent);
-		--mono: "Geist Mono", ui-monospace, monospace;
-		--page: min(70rem, calc(100% - 2.5rem));
-		--side: minmax(0, 4fr);
-		--main: minmax(0, 8fr);
-		--gap: 2rem;
-		margin: 0;
-		isolation: isolate;
-		overflow-x: clip;
-		background-color: var(--paper);
-		color: var(--ink);
-		font: 1rem/1.55 Geist, system-ui, sans-serif;
+		--line: #526a6f;
+		--width: min(68rem, calc(100% - clamp(2.5rem, 8vw, 8rem)));
 	}
-	/* Light: the same petrol, turned over onto cool drafting paper. */
-	html[data-theme="light"] body {
+
+	:root[data-theme='light'] {
+		color-scheme: light;
 		--paper: #e6eeed;
 		--ink: #0e2128;
 		--muted: #4a666b;
 		--accent: #8a5300;
-		--water: 14 96 106;
-		--glow: .1 .55 .58;
-		--bolt: #08545a;
-		--core: #0e2128;
-		--spark: #063a40;
-		color-scheme: light;
-	}
-	/* The name's filters take their colours from the theme. */
-	#electric feFlood:first-of-type { flood-color: var(--bolt); }
-	#electric feFlood:last-of-type { flood-color: var(--core); }
-	/* The faint fill that reads on petrol washes out on paper. */
-	html[data-theme="light"] #electric feFlood:last-of-type { flood-opacity: .85; }
-	#charged feFlood { flood-color: var(--spark); }
-	body::before {
-		content: "";
-		position: fixed;
-		inset: 0;
-		z-index: -3;
-		background: linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 28px 28px,
-			linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 28px 28px;
+		--line: #81999b;
 	}
 
-	canvas { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
-	.waves { z-index: -2; }
-	.targeting, .targeting * { cursor: none !important; }
-	.reticle, .reticle-dot { position: fixed; top: 0; left: 0; z-index: 10; pointer-events: none; }
-	/* Four corner brackets, drawn as eight short bars. */
-	.reticle {
-		--bar: linear-gradient(var(--accent) 0 0);
-		background: var(--bar) 0 0 / 12px 3px, var(--bar) 0 0 / 3px 12px, var(--bar) 100% 0 / 12px 3px, var(--bar) 100% 0 / 3px 12px,
-			var(--bar) 0 100% / 12px 3px, var(--bar) 0 100% / 3px 12px, var(--bar) 100% 100% / 12px 3px, var(--bar) 100% 100% / 3px 12px;
-		background-repeat: no-repeat;
-		transition: scale .1s;
-		will-change: transform;
-	}
-	.reticle.pressed { scale: .9; }
-	.reticle-dot { width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--ink); }
-
-	/* The initials, as the way home. */
-	.home { position: absolute; top: 1rem; left: calc((100% - var(--page)) / 2); display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); font: 700 1.1rem Geist, system-ui, sans-serif; letter-spacing: -.05em; }
-	.home:hover { border-color: var(--accent); }
-
-	.theme { position: absolute; top: 1rem; right: calc((100% - var(--page)) / 2); display: flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0; border: 0; background: none; font: .8rem "Geist Mono", ui-monospace, monospace; cursor: pointer; }
-	.theme::before { content: ""; width: 2rem; height: 1rem; border: 1px solid var(--ink); background: linear-gradient(var(--accent) 0 0) 2px 50% / .75rem .7rem no-repeat; transition: background-position .2s; }
-	html[data-theme="light"] .theme::before { background-position: calc(100% - 2px) 50%; }
-
-	.theme span { min-width: 5ch; text-align: left; }
-
-	main { width: var(--page); margin-inline: auto; padding-top: 4.875rem; }
-	
-	h1, p, ul { margin: 0; padding: 0; }
-	ul { list-style: none; }
-	.slug, .hero li, .terminal {
-		font-family: var(--mono);
-		font-variant-ligatures: none;
+	body {
+		display: grid;
+		grid-template-rows: auto 1fr;
+		margin: 0;
+		min-height: 100vh;
+		min-height: 100svh;
+		background: var(--paper);
+		color: var(--ink);
+		font-family: system-ui, sans-serif;
 	}
 
-	/* Only the name is set in lowercase. */
-	.hero h1, .charge, .terminal .name-line { text-transform: lowercase; }
+	.site-header, main { width: var(--width); margin-inline: auto; }
 
-	/* Hero */
-	.hero { display: flex; flex-direction: column; justify-content: center; box-sizing: border-box; min-height: calc(100svh - 5rem); padding-block: 1rem; }
-	.hero h1 { font-size: clamp(2.75rem, 8vw, 6rem); font-weight: 700; letter-spacing: -.055em; line-height: .88; }
-	h1 span { display: block; }
-	.hero h1 { filter: url(#electric); will-change: transform; }
-	.name { position: relative; width: fit-content; }
-	@property --reach { syntax: "<length>"; inherits: false; initial-value: 90px; }
-	.charge { visibility: hidden; position: absolute; inset: 0; font-size: clamp(2.75rem, 8vw, 6rem); font-weight: 700; letter-spacing: -.055em; line-height: .88; pointer-events: none; opacity: 0; filter: url(#charged); mask: radial-gradient(circle var(--reach) at var(--hx, 50%) var(--hy, 50%), #000 40%, transparent); }
-	.charge span { display: block; }
-	.name:hover .charge { visibility: visible; opacity: 1; }
-	.zap { position: absolute; }
-	.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 2rem; align-items: center; }
-	.role { margin-top: 1.5rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); letter-spacing: -.02em; }
-	.slug { margin-top: .25rem; color: var(--accent); font-size: .875rem; }
-	.hero ul { display: flex; flex-wrap: wrap; gap: .25rem; margin: 2.5rem 0 0 -.6rem; }
-	.hero li { display: flex; font-size: .75rem; }
-	.hero .tool { display: flex; flex-direction: column; align-items: center; gap: .75rem; min-width: 3.25rem; padding: .75rem .6rem; }
-	.mark { position: relative; width: 1.75rem; height: 1.75rem; }
-	.mark svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
-	.mark svg[stroke] { fill: none; stroke: currentColor; }
-	/* Hover and focus: the logo becomes a dashed vector path, framed and labelled like a selection. */
-	.hero .tool:hover svg { fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-dasharray: 3 1.5; animation: march .6s linear infinite; }
-	.hero svg * { vector-effect: non-scaling-stroke; }
-	.hero .tool:hover .mark::before {
-		--dot: linear-gradient(var(--accent) 0 0);
-		content: "";
-		position: absolute;
-		inset: -.4rem;
-		border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
-		background: var(--dot) 0 0, var(--dot) 100% 0, var(--dot) 0 100%, var(--dot) 100% 100%;
-		background-size: 4px 4px;
-		background-repeat: no-repeat;
-	}
-	.hero .tool:hover .mark::after {
-		content: "28 \00d7  28" / "";
-		position: absolute;
-		bottom: calc(100% + .5rem);
-		left: -.4rem;
-		white-space: nowrap;
-		color: var(--accent);
-		font-size: .6rem;
-	}
-	/* Specks around the frame. */
-	.hero .tool { position: relative; }
-	.hero .tool:hover { color: var(--accent); }
-	.hero .tool:hover::after {
-		content: "";
-		position: absolute;
-		top: .5rem;
-		left: .4rem;
-		width: 3px;
-		height: 3px;
-		box-shadow: 2.9rem .7rem var(--accent), 0 2.2rem var(--accent), 2.4rem 2.5rem var(--accent);
-		animation: blink .7s steps(2) infinite;
-	}
-	@keyframes march { to { stroke-dashoffset: -9; } }
-	@keyframes blink { 50% { box-shadow: -.2rem .9rem var(--accent), 2.8rem 1.9rem var(--accent), .7rem 2.7rem var(--accent); } }
-
-	a { color: inherit; text-decoration: none; transition: color .2s; }
-	a:hover, a:focus-visible { color: var(--accent); }
-	/* Terminal */
-	.card { min-width: 0; padding: 1.25rem; border: 1px solid var(--line); background: radial-gradient(16rem at var(--mx, -20rem) var(--my, -20rem), color-mix(in srgb, var(--accent) 16%, transparent), transparent), var(--paper); }
-	.terminal { font-size: .875rem; line-height: 1.9; }
-	.terminal .command { color: var(--accent); }
-	.typed p { animation: type .7s calc(var(--n) * 1s) steps(24) backwards; }
-	.typed p:not(.command) { animation-delay: calc(var(--n) * 1s + .6s); }
-	@keyframes type { from { clip-path: inset(0 100% 0 0); } }
-
-	/* Command menu */
-	button, input { font: inherit; text-transform: inherit; color: inherit; }
-	dialog { width: min(28rem, calc(100% - 2rem)); padding: .5rem; border: 1px solid var(--accent); background: var(--paper); color: var(--ink); }
-	dialog::backdrop { background: #000a; }
-	dialog input { box-sizing: border-box; width: 100%; padding: .75rem; border: 0; border-bottom: 1px solid var(--line); background: none; }
-	.results { display: grid; max-height: 50svh; overflow-y: auto; }
-	.results button { min-height: 44px; padding: 0 .75rem; border: 0; background: none; text-align: left; cursor: pointer; }
-	.results button[hidden] { display: none; }
-	.results button:hover, .results button:focus-visible { background: color-mix(in srgb, var(--accent) 18%, transparent); }
-	:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-	@media (prefers-reduced-motion: no-preference) {
-		html { scroll-behavior: smooth; }
+	.site-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding-block: .75rem;
 	}
 
-	@media (max-width: 760px) {
-		.intro { grid-template-columns: minmax(0, 1fr); }
-		/* Tighter on phones so the home page fits one screen. */
-		.hero { justify-content: flex-start; }
-		.intro { gap: 1rem; }
-		.hero ul { display: grid; grid-template-columns: repeat(4, max-content); margin-top: .5rem; }
-		.hero .tool { gap: .4rem; padding: .4rem .3rem; }
-		.mark { width: 1.5rem; height: 1.5rem; }
-		.hero .tool:hover .mark::after { content: "24 \00d7  24" / ""; }
-		.hero .terminal { padding: .75rem; font-size: .7rem; line-height: 1.6; }
+	a, button { color: inherit; }
+
+	.home, .theme {
+		box-sizing: border-box;
+		min-width: 44px;
+		min-height: 44px;
+		display: inline-grid;
+		place-items: center;
+		padding-inline: .65rem;
+		border: 1px solid var(--line);
+		background: none;
+		font: 500 .875rem ui-monospace, monospace;
+		text-decoration: none;
 	}
 
-	@media (max-width: 760px) and (max-height: 760px), (max-height: 520px) {
-		.intro #terminal { display: none; }
+	.home { color: var(--accent); }
+	.theme { cursor: pointer; }
+	.theme[hidden] { display: none; }
+	.home:hover, .theme:hover { border-color: var(--accent); }
+	:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+	.panel {
+		background: var(--paper);
+		color: var(--ink);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		*, *::before, *::after { animation: none !important; transition: none !important; }
-	}
-
-	@media (forced-colors: active) {
-		.waves, .reticle, .reticle-dot { display: none; }
-		.theme::before { display: none; }
-		.targeting, .targeting * { cursor: auto !important; }
-		.hero h1 { filter: none; }
-		.charge { display: none; }
-	}
+	.panel::backdrop { background: rgb(2 13 16 / .7); }
 </style>

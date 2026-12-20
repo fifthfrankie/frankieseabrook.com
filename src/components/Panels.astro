@@ -88,18 +88,9 @@ const jobs = [
 	<p class="study">BA (Hons) Popular Music Production, Southampton Solent University, 2015.</p>
 </dialog>
 
-<script>
-	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-open]')) {
-		button.addEventListener('click', () => (document.getElementById(button.dataset.open!) as HTMLDialogElement).showModal());
-	}
-	for (const panel of document.querySelectorAll<HTMLDialogElement>('.panel')) {
-		panel.addEventListener('click', (event) => event.target === panel && panel.close());
-	}
-</script>
-
 <style is:global>
 	.open { display: flex; gap: .5rem; margin-top: 1rem; }
-	.open button, .panel header button { min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); background: none; font: .8rem "Geist Mono", ui-monospace, monospace; cursor: pointer; }
+	.open button, .panel header button { min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); background: none; font: .8rem ui-monospace, monospace; cursor: pointer; }
 	.open button:hover, .panel header button:hover { border-color: var(--accent); }
 
 	.panel { box-sizing: border-box; width: min(40rem, calc(100% - 1rem)); max-height: min(40rem, calc(100dvh - 1rem)); padding: 1rem; border-color: var(--line); }
@@ -113,13 +104,13 @@ const jobs = [
 	.panel summary:hover { color: var(--accent); }
 	.panel summary small { grid-column: 1; color: var(--muted); font-size: .85rem; }
 	.panel details ul { display: grid; gap: .35rem; margin: 0 0 .5rem; padding-left: 1.1rem; list-style: disc; font-size: .9rem; }
-	.panel details p { margin: 0 0 .9rem; color: var(--accent); font: .8rem "Geist Mono", ui-monospace, monospace; }
+	.panel details p { margin: 0 0 .9rem; color: var(--accent); font: .8rem ui-monospace, monospace; }
 	.panel .study { padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
 
 	.blurb h3 { margin: 1rem 0 .15rem; color: var(--accent); font-size: .95rem; }
 	.blurb p { line-height: 1.6; }
 	.blurb .links { display: flex; gap: .5rem; margin-top: 1rem; }
-	.links a { display: flex; align-items: center; min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); font: .8rem "Geist Mono", ui-monospace, monospace; }
+	.links a { display: flex; align-items: center; min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); font: .8rem ui-monospace, monospace; }
 	.links a:hover { border-color: var(--accent); }
 
 	@media (max-width: 760px) {
