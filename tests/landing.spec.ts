@@ -182,14 +182,14 @@ test('the career query filters, shows its SQL and keeps the panel still', async 
 	const rows = panel.locator('tbody tr');
 	await expect(rows).toHaveCount(10);
 	const size = await panel.boundingBox();
-	const chip = panel.getByRole('button', { name: 'Prod in < 90 Days' });
+	const chip = panel.getByRole('button', { name: 'Leadership & Offshore Span' });
 	await chip.press('Enter');
 	await expect(chip).toHaveAttribute('aria-pressed', 'true');
-	await expect(rows).toHaveCount(4);
+	await expect(rows).toHaveCount(1);
 	await panel.getByRole('searchbox').fill("o'brien");
 	await expect(rows).toHaveCount(0);
 	await panel.getByRole('button', { name: 'Show SQL' }).click();
-	await expect(panel.locator('pre')).toContainText("daysToProd < 90");
+	await expect(panel.locator('pre')).toContainText("teamSpan IS NOT NULL");
 	await expect(panel.locator('pre')).toContainText("'o''brien'");
 	expect(await panel.boundingBox()).toEqual(size);
 });
