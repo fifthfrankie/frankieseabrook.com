@@ -28,6 +28,7 @@ const stack = [
 	</head>
 	<body>
 		<main class="receipt">
+			<div class="snowfall" aria-hidden="true"></div>
 			<header class="masthead">
 				<div class="identity">
 					<h1>Frankie Seabrook</h1>
@@ -71,7 +72,6 @@ const stack = [
 				<a href="https://www.linkedin.com/in/frankieseabrook/">LinkedIn</a>
 			</footer>
 		</main>
-		<div class="snowfall" aria-hidden="true"></div>
 	</body>
 </html>
 
@@ -98,6 +98,7 @@ const stack = [
 	}
 
 	.receipt {
+		isolation: isolate;
 		box-sizing: border-box;
 		min-height: 100vh;
 		min-height: 100svh;
@@ -249,6 +250,7 @@ const stack = [
 
 	.snowfall {
 		position: fixed;
+		z-index: -1;
 		inset: 0;
 		overflow: hidden;
 		pointer-events: none;
