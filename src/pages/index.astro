@@ -1,17 +1,25 @@
 ---
+// Layers of a data platform, top to bottom. Each tool lights up the one it belongs to.
+const layers = ['Analyse', 'Transform', 'Ingest', 'Infrastructure'];
 
-// [logo file, name, what the tool does]
+// [logo file, name, what the tool does, layer, brand colour, readable text on that colour]
 const stack = [
-	['databricks', 'Databricks', 'Lakehouse for data pipelines and models.'],
-	['sql', 'SQL', 'The language for asking data questions.'],
-	['python', 'Python', 'Pipelines, automation and machine learning.'],
-	['r', 'R', 'Statistics and charts.'],
-	['apachekafka', 'Kafka', 'Streams events between systems as they happen.'],
-	['apacheairflow', 'Airflow', 'Schedules and monitors pipelines.'],
-	['terraform', 'Terraform', 'Defines infrastructure as code.'],
-	['snowflake', 'Snowflake', 'Cloud data warehouse.'],
-	['dbt', 'dbt', 'Tested, versioned SQL transformations.'],
-];
+	['databricks', 'Databricks', 'Lakehouse for data pipelines and models.', 1, '#ff3621', '#15131c'],
+	['sql', 'SQL', 'The language for asking data questions.', 1, '#4479a1', '#fff'],
+	['python', 'Python', 'Pipelines, automation and machine learning.', 0, '#3776ab', '#fff'],
+	['r', 'R', 'Statistics and charts.', 0, '#276dc3', '#fff'],
+	['apachekafka', 'Kafka', 'Streams events between systems as they happen.', 2, '#5c5566', '#fff'],
+	['apacheairflow', 'Airflow', 'Schedules and monitors pipelines.', 2, '#0a6fd4', '#fff'],
+	['terraform', 'Terraform', 'Defines infrastructure as code.', 3, '#844fba', '#fff'],
+	['snowflake', 'Snowflake', 'Cloud data warehouse.', 1, '#29b5e8', '#15131c'],
+	['dbt', 'dbt', 'Tested, versioned SQL transformations.', 1, '#ff694b', '#15131c'],
+] as const;
+
+// A heap of data squares for the platform to stand on.
+const heap = Array.from({ length: 49 }, (_, column) => {
+	const height = Math.round(10 * Math.exp(-(((column - 24) / 11) ** 2))) + 1 + ((column * 7) % 3 === 0 ? 1 : 0);
+	return Array.from({ length: height }, (_, row) => ({ x: column * 16, y: 184 - row * 16, top: row === height - 1 }));
+}).flat();
 
 const themes = [
 	{ id: 'sans', label: 'Sans' },
@@ -26,7 +34,7 @@ const themes = [
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Frankie Seabrook, AI Engineering Lead." />
+		<meta name="description" content="Frankie Seabrook, Data &amp; AI Engineering Manager." />
 		<link rel="icon" type="image/png" href="/brand-icon.png" />
 		<title>Frankie Seabrook</title>
 	</head>
@@ -43,22 +51,51 @@ const themes = [
 				))}
 			</div>
 		</header>
-		<main>
-			<div class="identity">
-				<h1><span>Frankie</span> <span>Seabrook</span></h1>
-				<p class="role">AI Engineering Lead</p>
+		<main style="--tool: #ff3621; --on: #15131c">
+			<div class="stage" aria-hidden="true">
+				<svg class="heap" viewBox="0 0 784 200" preserveAspectRatio="xMidYMax meet">
+					{heap.map(({ x, y, top }) => <rect x={x + 1} y={y + 1} width="14" height="14" rx="2" class:list={{ top }} />)}
+				</svg>
+				<svg class="platform" viewBox="0 0 200 240">
+					{[3, 2, 1, 0].map((layer) => (
+						<g data-layer={layer} class:list={{ active: layer === 1 }}>
+							<path d={`M20 ${30 + layer * 50}v38a80 18 0 0 0 160 0v-38`} />
+							<ellipse cx="100" cy={30 + layer * 50} rx="80" ry="18" />
+							<text x="100" y={70 + layer * 50}>{layers[layer]}</text>
+						</g>
+					))}
+				</svg>
 			</div>
-			<ul class="stack" aria-label="Tech stack">
-				{stack.map(([file, name, use], index) => (
-					<li>
-						<details name="stack" open={index === 0}>
-							<summary><span class="logo" style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span><span class="name">{name}</span></summary>
-							<p>{use}</p>
-						</details>
-					</li>
+
+			<fieldset class="tools">
+				<legend>Tech stack</legend>
+				{stack.map(([file, name, use, layer, colour, on], index) => (
+					<label style={`--d: ${index - 4}; --brand: ${colour}; --delay: ${Math.abs(index - 4) * 70}ms`}>
+						<input type="radio" name="tool" value={name} checked={index === 0} data-use={use} data-layer={layer} data-colour={colour} data-on={on} />
+						<span class="card"><span class="logo" style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span><span class="name">{name}</span></span>
+					</label>
 				))}
-			</ul>
+			</fieldset>
+
+			<p class="caption" role="status">{stack[0][2]}</p>
+
+			<h1><span>Frankie</span> <span>Seabrook</span></h1>
+			<p class="role">Data &amp; AI Engineering Manager</p>
 		</main>
+
+		<script>
+			const main = document.querySelector('main')!;
+			const caption = main.querySelector('.caption')!;
+			main.querySelector('.tools')!.addEventListener('change', (event) => {
+				const { use, layer, colour, on } = (event.target as HTMLInputElement).dataset;
+				main.style.setProperty('--tool', colour!);
+				main.style.setProperty('--on', on!);
+				caption.textContent = use!;
+				main.querySelectorAll<SVGGElement>('g[data-layer]').forEach((group) => {
+					group.classList.toggle('active', group.dataset.layer === layer);
+				});
+			});
+		</script>
 	</body>
 </html>
 
@@ -108,9 +145,10 @@ const themes = [
 		min-height: 100svh;
 		margin: 0;
 		background-color: var(--paper);
-		background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+		background-image: radial-gradient(60rem 36rem at 50% 30%, color-mix(in srgb, var(--accent) 17%, transparent), transparent 70%),
+			linear-gradient(var(--grid) 1px, transparent 1px),
 			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-		background-size: 28px 28px;
+		background-size: 100% 100%, 28px 28px, 28px 28px;
 		color: var(--ink);
 		font-family: var(--type);
 	}
@@ -153,64 +191,65 @@ const themes = [
 	}
 
 	main {
-		display: grid;
-		grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
-		align-items: center;
-		gap: clamp(1.75rem, 5vw, 5rem);
-		padding-block: clamp(2rem, 4vw, 3rem);
-	}
-
-	.identity { min-width: 0; }
-	.stack {
-		min-width: 0;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-		interpolate-size: allow-keywords;
-		font-synthesis: none;
-	}
-	.stack summary {
 		display: flex;
+		flex-direction: column;
 		align-items: center;
-		gap: 1rem;
-		min-height: 44px;
-		list-style: none;
-		cursor: pointer;
-		font-size: clamp(1.5rem, 2.6vw, 2rem);
-		font-weight: 250;
-		letter-spacing: -.03em;
-		line-height: 1.2;
-		transition: font-size .35s, font-weight .35s, color .2s;
-	}
-	.stack summary::-webkit-details-marker { display: none; }
-	.stack summary::after { content: "+"; margin-left: auto; font: 300 1.5rem Geist, sans-serif; }
-	.stack [open] summary { color: var(--accent); font-size: clamp(2.25rem, 4.4vw, 3.5rem); font-weight: 750; }
-	.stack [open] summary::after { content: "−"; }
-	/* Weight ripples out from the hovered or focused name. Serif and Pixel have one weight, so they only shift. */
-	.stack li:has(+ li :is(summary:hover, summary:focus-visible)) details:not([open]) summary,
-	.stack li:has(summary:hover, summary:focus-visible) + li details:not([open]) summary { font-weight: 450; }
-	.stack details:not([open]) summary:is(:hover, :focus-visible) { font-weight: 750; }
-	.stack .name { transition: translate .25s; }
-	.stack summary:is(:hover, :focus-visible) .name { translate: .4rem; }
-	.stack summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-	.stack .logo {
-		flex: none;
-		width: 1.1em;
-		height: 1.1em;
-		background: currentColor;
-		mask: var(--logo) center / contain no-repeat;
-	}
-	.stack p { margin: 0; padding: .25rem 0 1rem; font: 1rem/1.5 Geist, system-ui, sans-serif; }
-	.stack details::details-content { height: 0; overflow: clip; transition: height .35s, content-visibility .35s allow-discrete; }
-	.stack details[open]::details-content { height: auto; }
-	@media (prefers-reduced-motion: reduce) {
-		.stack summary, .stack .name, .stack details::details-content { transition: none; }
+		justify-content: center;
+		padding-bottom: 2rem;
+		text-align: center;
 	}
 
-	h1 span { display: block; }
+	.stage { position: relative; width: min(100%, 49rem); height: clamp(17rem, 44svh, 25rem); }
+	.stage svg { position: absolute; bottom: 0; left: 0; width: 100%; }
+	.heap { height: 46%; fill: color-mix(in srgb, var(--ink) 13%, var(--paper)); }
+	.heap .top { fill: color-mix(in srgb, var(--tool) 60%, var(--paper)); transition: fill .5s; }
+	.stage .platform { bottom: 17%; height: 83%; }
+	.platform path, .platform ellipse {
+		fill: color-mix(in srgb, var(--ink) 12%, var(--paper));
+		stroke: color-mix(in srgb, var(--ink) 38%, var(--paper));
+		transition: fill .5s;
+	}
+	.platform ellipse { fill: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+	.platform text { fill: var(--ink); font: 500 13px Geist, system-ui, sans-serif; text-anchor: middle; }
+	.platform .active path { fill: var(--tool); }
+	.platform .active ellipse { fill: color-mix(in srgb, var(--tool) 70%, white); }
+	.platform .active text { fill: var(--on); font-weight: 700; }
+
+	.tools { display: flex; justify-content: center; gap: .6rem; min-width: 0; margin: 2.75rem 0 0; padding: 0; border: 0; }
+	legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	.tools label {
+		position: relative;
+		width: 4.75rem;
+		height: 5.5rem;
+		/* A shallow arc: cards further from the middle sit higher and lean outwards. */
+		transform: translateY(calc(var(--d) * var(--d) * -.16rem)) rotate(calc(var(--d) * -4deg));
+	}
+	.tools input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+	.card {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: .6rem;
+		height: 100%;
+		border-radius: 1.1rem;
+		background: #f6f3ec;
+		color: #211f2b;
+		box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+		font: 500 .7rem Geist, system-ui, sans-serif;
+		transition: translate .25s, scale .25s;
+		animation: rise .7s var(--delay) backwards cubic-bezier(.2, .8, .2, 1);
+	}
+	.tools .logo { width: 2rem; height: 2rem; background: var(--brand); mask: var(--logo) center / contain no-repeat; }
+	.tools input:hover + .card { translate: 0 -.4rem; }
+	.tools input:checked + .card { translate: 0 -.9rem; scale: 1.08; box-shadow: 0 0 0 3px var(--brand); }
+	.tools input:focus-visible + .card { outline: 2px solid var(--accent); outline-offset: 5px; }
+	@keyframes rise { from { translate: 0 4rem; opacity: 0; } }
+
+	.caption { min-height: 1.5em; margin: 1.25rem 0 0; font: 1rem/1.5 Geist, system-ui, sans-serif; }
 
 	h1 {
-		margin: 0;
+		margin: 1.25rem 0 0;
 		font-size: var(--heading-size);
 		font-weight: var(--heading-weight);
 		letter-spacing: var(--tracking);
@@ -218,7 +257,7 @@ const themes = [
 	}
 
 	.role {
-		margin: 1.25rem 0 0;
+		margin: .75rem 0 0;
 		color: var(--accent);
 		font-size: clamp(1.15rem, 2.25vw, 1.6rem);
 		font-weight: var(--role-weight);
@@ -232,8 +271,22 @@ const themes = [
 	}
 
 	@media (max-width: 820px) {
-		main { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2.5rem; }
-		h1 { font-size: clamp(3.25rem, 12vw, var(--heading-size)); }
+		.tools { order: 1; display: grid; grid-template-columns: repeat(5, 4.75rem); margin-top: 1.5rem; }
+		.tools label { transform: none; }
+		/* On small screens the name and role come first. */
+		h1 { order: -2; margin-top: .5rem; font-size: clamp(3rem, 12vw, var(--heading-size)); }
+		.role { order: -1; margin-bottom: 1.5rem; }
+		.stage { height: 15rem; }
+	}
+
+	@media (max-width: 520px) {
+		.tools { grid-template-columns: repeat(3, minmax(0, 5.5rem)); width: 100%; }
+		.tools label { width: auto; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.card { animation: none; transition: none; }
+		.heap .top, .platform path, .platform ellipse { transition: none; }
 	}
 
 	.theme-switcher label {
@@ -330,7 +383,9 @@ const themes = [
 	}
 
 	@media (forced-colors: active) {
-		.stack .logo { background: CanvasText; forced-color-adjust: none; }
+		.tools .logo { background: #211f2b; forced-color-adjust: none; }
+		.tools input:checked + .card { outline: 3px solid Highlight; }
+		.platform .active path { stroke: Highlight; stroke-width: 4; }
 		.theme-icon { color: ButtonText; forced-color-adjust: none; }
 		.theme-switcher input:checked + .theme-tile { border-color: Highlight; }
 	}
