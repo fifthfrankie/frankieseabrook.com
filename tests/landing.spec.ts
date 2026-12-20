@@ -26,14 +26,12 @@ test('sets headings in Geist, in lowercase', async ({ page }) => {
 	})).toBe(true);
 });
 
-test('lists the tech stack with a logo for each', async ({ page, request }) => {
+test('lists the tech stack with a logo for each', async ({ page }) => {
 	await page.goto('/');
 	const items = page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem');
 	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
-	for (const logo of await items.locator('span').all()) {
-		const path = (await logo.getAttribute('style'))!.match(/\/logos\/\w+\.svg/)![0];
-		expect((await request.get(path)).status(), path).toBe(200);
-	}
+	// Inline artwork, so the outline can be drawn.
+	await expect(items.locator('.mark svg')).toHaveCount(9);
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
@@ -171,4 +169,15 @@ test('the outline rests between bursts and crackles on hover', async ({ page }) 
 	await expect.poll(resting).toBe(false);
 	await page.mouse.move(5, 5);
 	await expect.poll(resting).toBe(true);
+});
+
+test('a tool turns into a dashed outline on focus', async ({ page }) => {
+	await page.goto('/');
+	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Python' });
+	const art = tool.locator('svg');
+	await expect(art).toHaveCSS('stroke-dasharray', 'none');
+	await tool.focus();
+	await page.keyboard.press('Shift+Tab');
+	await page.keyboard.press('Tab');
+	await expect(art).toHaveCSS('stroke-dasharray', '3px, 1.5px');
 });

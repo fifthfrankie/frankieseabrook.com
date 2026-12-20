@@ -1,6 +1,10 @@
 ---
+import { readFileSync } from 'node:fs';
 import Shell from '../layouts/Shell.astro';
-import { stack, logo } from '../data';
+import { stack } from '../data';
+
+// Inlined so the outline can be traced on hover. These are the repo's own files.
+const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').replace(/<title>.*?<\/title>/, '');
 
 const session = [
 	['whoami', 'Frankie Seabrook'],
@@ -78,7 +82,7 @@ const session = [
 				</div>
 				<ul aria-label="Tech stack">
 					{stack.map(([file, name, href]) => (
-						<li><a href={href} target="_blank" rel="noopener"><span style={logo(file)} aria-hidden="true"></span>{name}</a></li>
+						<li><a href={href} target="_blank" rel="noopener"><span class="mark" set:html={art(file)} aria-hidden="true"></span>{name}</a></li>
 					))}
 				</ul>
 			</section>

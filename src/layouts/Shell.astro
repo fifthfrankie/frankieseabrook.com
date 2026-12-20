@@ -393,10 +393,48 @@ const commands = [
 	.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 2rem; align-items: center; }
 	.role { margin-top: 1.5rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); letter-spacing: -.02em; }
 	.slug { margin-top: .25rem; color: var(--accent); font-size: .8rem; }
-	.hero ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-top: 3rem; }
+	.hero ul { display: flex; flex-wrap: wrap; gap: .25rem; margin: 2.5rem 0 0 -.6rem; }
 	.hero li { display: flex; font-size: .7rem; }
-	.hero a { flex: 1; display: flex; flex-direction: column; gap: .75rem; padding: .75rem 0; }
-	.hero li span { width: 1.75rem; height: 1.75rem; background: currentColor; mask: var(--logo) left center / contain no-repeat; }
+	.hero a { display: flex; flex-direction: column; align-items: center; gap: .75rem; min-width: 3.25rem; padding: .75rem .6rem; }
+	.mark { position: relative; width: 1.75rem; height: 1.75rem; }
+	.mark svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
+	.mark svg[stroke] { fill: none; stroke: currentColor; }
+	/* Hover and focus: the logo becomes a dashed vector path, framed and labelled like a selection. */
+	.hero a:hover svg, .hero a:focus-visible svg { fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-dasharray: 3 1.5; animation: march .6s linear infinite; }
+	.hero svg * { vector-effect: non-scaling-stroke; }
+	.hero a:hover .mark::before, .hero a:focus-visible .mark::before {
+		--dot: linear-gradient(var(--accent) 0 0);
+		content: "";
+		position: absolute;
+		inset: -.4rem;
+		border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+		background: var(--dot) 0 0, var(--dot) 100% 0, var(--dot) 0 100%, var(--dot) 100% 100%;
+		background-size: 4px 4px;
+		background-repeat: no-repeat;
+	}
+	.hero a:hover .mark::after, .hero a:focus-visible .mark::after {
+		content: "28 \00d7  28" / "";
+		position: absolute;
+		bottom: calc(100% + .5rem);
+		left: -.4rem;
+		white-space: nowrap;
+		color: var(--accent);
+		font-size: .6rem;
+	}
+	/* Specks around the frame. */
+	.hero a { position: relative; }
+	.hero a:hover::after, .hero a:focus-visible::after {
+		content: "";
+		position: absolute;
+		top: .5rem;
+		left: .4rem;
+		width: 3px;
+		height: 3px;
+		box-shadow: 2.9rem .7rem var(--accent), 0 2.2rem var(--accent), 2.4rem 2.5rem var(--accent);
+		animation: blink .7s steps(2) infinite;
+	}
+	@keyframes march { to { stroke-dashoffset: -9; } }
+	@keyframes blink { 50% { box-shadow: -.2rem .9rem var(--accent), 2.8rem 1.9rem var(--accent), .7rem 2.7rem var(--accent); } }
 
 	/* Every section: a hairline, a heading column and a content column. */
 	section:not(.hero) { display: grid; grid-template-columns: var(--side) var(--main); column-gap: var(--gap); align-content: start; padding-block: 4rem; }
@@ -470,9 +508,10 @@ const commands = [
 		/* Tighter on phones so the home page fits one screen. */
 		.hero { justify-content: flex-start; }
 		.intro { gap: 1rem; }
-		.hero ul { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1rem; }
-		.hero a { gap: .25rem; padding: .4rem 0; }
-		.hero li span { width: 1.5rem; height: 1.5rem; }
+		.hero ul { display: grid; grid-template-columns: repeat(3, max-content); margin-top: 1rem; }
+		.hero a { gap: .4rem; padding: .4rem .5rem; }
+		.mark { width: 1.5rem; height: 1.5rem; }
+		.hero a:hover .mark::after, .hero a:focus-visible .mark::after { content: "24 \00d7  24" / ""; }
 		.hero .terminal { padding: .75rem; font-size: .7rem; line-height: 1.6; }
 	}
 
@@ -488,6 +527,6 @@ const commands = [
 		.waves { display: none; }
 		.hero h1 { filter: none; }
 		.charge { display: none; }
-		.hero li span, .chips i { background: CanvasText; forced-color-adjust: none; }
+		.chips i { background: CanvasText; forced-color-adjust: none; }
 	}
 </style>
