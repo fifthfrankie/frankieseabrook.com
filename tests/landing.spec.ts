@@ -82,6 +82,12 @@ test('a tool links to its docs, and the target cursor locks onto it', async ({ p
 	await page.mouse.move(900, 100);
 	await expect(reticle).toBeVisible();
 	await expect(page.locator('html')).toHaveClass('targeting');
+	// It comes to rest once the pointer stops.
+	const transform = () => reticle.evaluate((e) => e.style.transform);
+	await page.waitForTimeout(800);
+	const resting = await transform();
+	await page.waitForTimeout(200);
+	expect(await transform()).toBe(resting);
 	await tool.hover();
 	const { width } = (await tool.boundingBox())!;
 	await expect.poll(async () => Math.round((await reticle.boundingBox())!.width)).toBe(Math.round(width + 12));
