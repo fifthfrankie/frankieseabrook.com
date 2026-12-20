@@ -57,8 +57,11 @@ const jobs = [
 ];
 ---
 
-<details class="profile-section">
-	<summary>About</summary>
+<div class="profile-popover" id="about" popover role="dialog" aria-labelledby="about-title">
+	<header>
+		<h2 id="about-title">About</h2>
+		<button type="button" popovertarget="about" popovertargetaction="hide" autofocus>Close</button>
+	</header>
 	<div class="blurb">
 		<p>I build data and AI products, mostly on Databricks. Outside of that, it's football and music.</p>
 		<h2>Data</h2>
@@ -70,10 +73,13 @@ const jobs = [
 		<h2>Joining them up</h2>
 		<p>All three come down to patterns and timing. A pipeline, a passing move and a song work when every part arrives on cue.</p>
 	</div>
-</details>
+</div>
 
-<details class="profile-section">
-	<summary>CV</summary>
+<div class="profile-popover" id="cv" popover role="dialog" aria-labelledby="cv-title">
+	<header>
+		<h2 id="cv-title">CV</h2>
+		<button type="button" popovertarget="cv" popovertargetaction="hide" autofocus>Close</button>
+	</header>
 	{jobs.map((job, i) => (
 		<details class="job" name="job" open={i === 0}>
 			<summary>
@@ -85,23 +91,46 @@ const jobs = [
 		</details>
 	))}
 	<p class="study">BA (Hons) Popular Music Production, Southampton Solent University, 2015.</p>
-</details>
+</div>
 
 <style>
-	.profile-section {
-		margin-block: .25rem;
-		padding-inline: .75rem;
-		box-shadow: inset 0 0 0 1px var(--rule);
+	.profile-popover {
+		box-sizing: border-box;
+		width: min(40rem, calc(100% - 2rem));
+		max-height: calc(100% - 2rem);
+		padding: clamp(1rem, 4vw, 1.75rem);
+		border: 1px solid var(--rule);
+		background: var(--paper);
+		color: var(--ink);
+		overflow: auto;
+		overscroll-behavior: contain;
 	}
 
-	.profile-section > summary {
-		line-height: 1.4;
-		margin-inline: -.75rem;
-		padding: .7rem .75rem;
-		min-height: 44px;
-		box-sizing: border-box;
-		font-weight: 700;
+	.profile-popover:not(:popover-open) { display: none; }
+	.profile-popover::backdrop { background: rgb(25 28 25 / .35); }
+
+	header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		margin-bottom: .9rem;
 	}
+
+	header h2 { margin: 0; font-size: 1.25rem; }
+
+	header button {
+		min-height: 44px;
+		min-width: 44px;
+		border: 1px solid var(--rule);
+		padding-inline: .65rem;
+		background: var(--paper);
+		color: var(--ink);
+		font: inherit;
+		cursor: pointer;
+	}
+
+	header button:hover { border-color: var(--link); color: var(--link); }
 
 	summary { cursor: pointer; }
 	summary::marker { color: var(--link); }
