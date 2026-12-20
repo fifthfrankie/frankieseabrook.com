@@ -29,9 +29,9 @@ test('sets headings in Geist, with only the name in lowercase', async ({ page })
 test('lists the tech stack with a logo for each', async ({ page }) => {
 	await page.goto('/');
 	const items = page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem');
-	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
+	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS']);
 	// Inline artwork, so the outline can be drawn.
-	await expect(items.locator('.mark svg')).toHaveCount(9);
+	await expect(items.locator('.mark svg')).toHaveCount(12);
 });
 
 for (const reducedMotion of ['no-preference', 'reduce'] as const) {
@@ -75,10 +75,11 @@ test('hovering the name charges it', async ({ page }) => {
 	await expect(charge).toHaveAttribute('style', /--hx/);
 });
 
-test('a tool links to its docs, and the target cursor locks onto it', async ({ page }) => {
+test('a tool is not a link, and the target cursor locks onto it', async ({ page }) => {
 	await page.goto('/');
-	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Databricks' });
-	await expect(tool).toHaveAttribute('href', 'https://docs.databricks.com/');
+	const list = page.getByRole('list', { name: 'Tech stack' });
+	await expect(list.getByRole('link')).toHaveCount(0);
+	const tool = list.locator('.tool', { hasText: 'Databricks' });
 	const reticle = page.locator('.reticle');
 	await page.mouse.move(900, 100);
 	await expect(reticle).toBeVisible();
@@ -138,14 +139,12 @@ test('the outline rests between bursts and crackles on hover', async ({ page }) 
 	await expect.poll(resting).toBe(true);
 });
 
-test('a tool turns into a dashed outline on focus', async ({ page }) => {
+test('a tool turns into a dashed outline on hover', async ({ page }) => {
 	await page.goto('/');
-	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Python' });
+	const tool = page.getByRole('list', { name: 'Tech stack' }).locator('.tool', { hasText: 'Python' });
 	const art = tool.locator('svg');
 	await expect(art).toHaveCSS('stroke-dasharray', 'none');
-	await tool.focus();
-	await page.keyboard.press('Shift+Tab');
-	await page.keyboard.press('Tab');
+	await tool.hover();
 	await expect(art).toHaveCSS('stroke-dasharray', '3px, 1.5px');
 });
 

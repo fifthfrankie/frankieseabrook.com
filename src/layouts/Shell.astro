@@ -137,7 +137,7 @@ const commands = [
 				const on = pointerType === 'mouse' && fine.matches && !element.closest('dialog');
 				if (on && reticle.hidden) Object.assign(box, pointer);
 				show(on);
-				target = element.closest('.hero li a, .name, .theme, .open button');
+				target = element.closest('.hero .tool, .name, .theme, .open button');
 				dot.style.translate = `${clientX}px ${clientY}px`;
 				if (on) aiming ||= requestAnimationFrame(steer);
 				// No pulses over the name or a tool.
@@ -491,14 +491,14 @@ const commands = [
 	.slug { margin-top: .25rem; color: var(--accent); font-size: .875rem; }
 	.hero ul { display: flex; flex-wrap: wrap; gap: .25rem; margin: 2.5rem 0 0 -.6rem; }
 	.hero li { display: flex; font-size: .75rem; }
-	.hero a { display: flex; flex-direction: column; align-items: center; gap: .75rem; min-width: 3.25rem; padding: .75rem .6rem; }
+	.hero .tool { display: flex; flex-direction: column; align-items: center; gap: .75rem; min-width: 3.25rem; padding: .75rem .6rem; }
 	.mark { position: relative; width: 1.75rem; height: 1.75rem; }
 	.mark svg { display: block; width: 100%; height: 100%; overflow: visible; fill: currentColor; }
 	.mark svg[stroke] { fill: none; stroke: currentColor; }
 	/* Hover and focus: the logo becomes a dashed vector path, framed and labelled like a selection. */
-	.hero a:hover svg, .hero a:focus-visible svg { fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-dasharray: 3 1.5; animation: march .6s linear infinite; }
+	.hero .tool:hover svg { fill: none; stroke: currentColor; stroke-width: 1.2px; stroke-dasharray: 3 1.5; animation: march .6s linear infinite; }
 	.hero svg * { vector-effect: non-scaling-stroke; }
-	.hero a:hover .mark::before, .hero a:focus-visible .mark::before {
+	.hero .tool:hover .mark::before {
 		--dot: linear-gradient(var(--accent) 0 0);
 		content: "";
 		position: absolute;
@@ -508,7 +508,7 @@ const commands = [
 		background-size: 4px 4px;
 		background-repeat: no-repeat;
 	}
-	.hero a:hover .mark::after, .hero a:focus-visible .mark::after {
+	.hero .tool:hover .mark::after {
 		content: "28 \00d7  28" / "";
 		position: absolute;
 		bottom: calc(100% + .5rem);
@@ -518,8 +518,9 @@ const commands = [
 		font-size: .6rem;
 	}
 	/* Specks around the frame. */
-	.hero a { position: relative; }
-	.hero a:hover::after, .hero a:focus-visible::after {
+	.hero .tool { position: relative; }
+	.hero .tool:hover { color: var(--accent); }
+	.hero .tool:hover::after {
 		content: "";
 		position: absolute;
 		top: .5rem;
@@ -562,10 +563,10 @@ const commands = [
 		/* Tighter on phones so the home page fits one screen. */
 		.hero { justify-content: flex-start; }
 		.intro { gap: 1rem; }
-		.hero ul { display: grid; grid-template-columns: repeat(3, max-content); margin-top: .5rem; }
-		.hero a { gap: .4rem; padding: .4rem .5rem; }
+		.hero ul { display: grid; grid-template-columns: repeat(4, max-content); margin-top: .5rem; }
+		.hero .tool { gap: .4rem; padding: .4rem .3rem; }
 		.mark { width: 1.5rem; height: 1.5rem; }
-		.hero a:hover .mark::after, .hero a:focus-visible .mark::after { content: "24 \00d7  24" / ""; }
+		.hero .tool:hover .mark::after { content: "24 \00d7  24" / ""; }
 		.hero .terminal { padding: .75rem; font-size: .7rem; line-height: 1.6; }
 	}
 

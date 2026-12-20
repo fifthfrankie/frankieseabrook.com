@@ -86,8 +86,8 @@ const session = [
 					</div>
 				</div>
 				<ul aria-label="Tech stack">
-					{stack.map(([file, name, href]) => (
-						<li><a href={href} target="_blank" rel="noopener"><span class="mark" set:html={art(file)} aria-hidden="true"></span>{name}</a></li>
+					{stack.map(([file, name]) => (
+						<li><span class="tool"><span class="mark" set:html={art(file)} aria-hidden="true"></span>{name}</span></li>
 					))}
 				</ul>
 			</section>
