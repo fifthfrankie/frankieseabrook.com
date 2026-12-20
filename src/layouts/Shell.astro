@@ -4,18 +4,16 @@ import { stages } from '../data';
 const { title = 'Frankie Seabrook' } = Astro.props;
 const pages = [
 	['/', 'Home'],
-	['/semantic-layers/', 'Semantic layers'],
-	['/how-data-moves/', 'How data moves'],
+	['/work/', 'Work'],
 ];
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 
 const commands = [
 	['/#top', 'Go to the top'],
-	['/semantic-layers/', 'Semantic layers and chat with data'],
-	['/how-data-moves/', 'See how data moves'],
-	['/#compare', 'Compare before and after'],
+	['/work/#semantics', 'Semantic layers and chat with data'],
+	['/work/#pipeline', 'See how data moves'],
 	['/#terminal', 'Open the terminal'],
-	...stages.flatMap((stage) => stage.tools.map((tool) => [`/how-data-moves/#${stage.id}`, `${tool}: ${stage.title.toLowerCase()}`])),
+	...stages.flatMap((stage) => stage.tools.map((tool) => [`/work/#${stage.id}`, `${tool}: ${stage.title.toLowerCase()}`])),
 ];
 ---
 
@@ -264,8 +262,8 @@ const commands = [
 		mask: radial-gradient(7rem at var(--x, -20rem) var(--y, -20rem), #000, transparent);
 	}
 	body.marked::before {
-		background: radial-gradient(circle, var(--accent) 1.5px, transparent 2px) 0 0 / 6px 6px;
-		mask: var(--mark) no-repeat calc(var(--x, -20rem) - 4.5rem) calc(var(--y, -20rem) - 4.5rem) / 9rem 9rem;
+		background: radial-gradient(circle, var(--accent) 1.5px, transparent 2px) 0 0 / 4px 4px;
+		mask: var(--mark) no-repeat calc(var(--x, -20rem) - 2.25rem) calc(var(--y, -20rem) - 2.25rem) / 4.5rem 4.5rem;
 		opacity: .6;
 	}
 
@@ -274,8 +272,8 @@ const commands = [
 
 	h1, h2, h3, p, figure, ol, ul { margin: 0; padding: 0; }
 	ol, ul { list-style: none; }
-	h2, h3, .metric, .delta { font-variant-numeric: tabular-nums; }
-	pre, code, .slug, sup, .metric, .note, .chips, .hero li, .changes, .delta, .terminal, kbd, figcaption {
+	h2, h3, .metric { font-variant-numeric: tabular-nums; }
+	pre, code, .slug, sup, .metric, .note, .chips, .hero li, .terminal, kbd, figcaption {
 		font-family: var(--mono);
 		font-variant-ligatures: none;
 	}
@@ -287,9 +285,9 @@ const commands = [
 	.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 24rem); gap: 2rem; align-items: center; }
 	.role { margin-top: 1.5rem; font-size: clamp(1.25rem, 2.4vw, 1.75rem); letter-spacing: -.02em; }
 	.slug { margin-top: .25rem; color: var(--accent); font-size: .8rem; }
-	.hero ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-top: 3rem; border-top: 1px solid var(--line); border-left: 1px solid var(--line); }
-	.hero li { display: flex; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: .7rem; }
-	.hero a { flex: 1; display: flex; flex-direction: column; gap: 1.5rem; padding: .75rem; }
+	.hero ul { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); margin-top: 3rem; }
+	.hero li { display: flex; font-size: .7rem; }
+	.hero a { flex: 1; display: flex; flex-direction: column; gap: .75rem; padding: .75rem 0; }
 	.hero li span { width: 1.75rem; height: 1.75rem; background: currentColor; mask: var(--logo) left center / contain no-repeat; }
 
 	/* Every section: a hairline, a heading column and a content column. */
@@ -329,17 +327,8 @@ const commands = [
 
 	/* Code comparison and terminal */
 	.card { min-width: 0; padding: 1.25rem; border: 1px solid var(--line); background: radial-gradient(16rem at var(--mx, -20rem) var(--my, -20rem), color-mix(in srgb, var(--accent) 16%, transparent), transparent), var(--paper); }
-	section:not(.hero) > .note { position: static; visibility: visible; clip-path: none; transition: none; padding: 0; border: 0; background: none; color: var(--muted); }
-	.compare { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 1rem; }
-	.compare .card + .card { border-left: 0; }
 	figcaption { margin-bottom: 1rem; color: var(--accent); font-size: .75rem; }
 	pre { margin: 0; white-space: pre-wrap; font-size: .7rem; line-height: 1.8; }
-	.changes { margin-top: 2rem; font-size: .75rem; }
-	.changes li, .delta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; padding-block: .6rem; border-bottom: 1px solid var(--line); }
-	del { color: var(--muted); text-decoration-thickness: 1px; }
-	ins { color: var(--accent); text-decoration: none; }
-	.delta { display: flex; flex-wrap: wrap; align-items: baseline; gap: .6rem; font-size: .75rem; }
-	.delta span { margin-left: auto; color: var(--accent); }
 	.terminal { font-size: .8rem; line-height: 1.9; }
 	.terminal .command { color: var(--accent); }
 	.typed p { animation: type .7s calc(var(--n) * 1s) steps(24) backwards; }
@@ -373,8 +362,6 @@ const commands = [
 		section:not(.hero) { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
 		section:not(.hero) > *, section:not(.hero) > h2, section:not(.hero) > .thesis { grid-column: 1; grid-row: auto; position: static; }
 		.hero ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-		.compare { grid-template-columns: minmax(0, 1fr); }
-		.compare .card + .card { border-left: 1px solid var(--line); border-top: 0; }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
