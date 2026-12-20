@@ -1,5 +1,5 @@
 ---
-// Pop-ups over the home page. The CV comes from the LinkedIn profile and previous CV.
+// The CV comes from the LinkedIn profile and previous CV.
 const jobs = [
 	{
 		title: 'Senior Business Intelligence Consultant', company: 'Nationwide Building Society', dates: 'Mar 2025 – present',
@@ -57,63 +57,66 @@ const jobs = [
 ];
 ---
 
-<dialog class="panel" id="about" aria-labelledby="about-title">
-	<header><h2 id="about-title">About</h2><form method="dialog"><button>Close</button></form></header>
+<details class="profile-section">
+	<summary>About</summary>
 	<div class="blurb">
 		<p>I build data and AI products, mostly on Databricks. Outside of that, it's football and music.</p>
-		<h3>Data</h3>
+		<h2>Data</h2>
 		<p>I like making trusted numbers easy to ask questions of.</p>
-		<h3>Football</h3>
+		<h2>Football</h2>
 		<p>I love the game, and the arguments that a good stat can almost settle.</p>
-		<h3>Music</h3>
+		<h2>Music</h2>
 		<p>I studied popular music production, so I listen for how the parts fit together.</p>
-		<h3>Joining them up</h3>
+		<h2>Joining them up</h2>
 		<p>All three come down to patterns and timing. A pipeline, a passing move and a song work when every part arrives on cue.</p>
-		<p class="links">
-			<a href="https://github.com/fifthfrankie" target="_blank" rel="noopener">GitHub</a>
-			<a href="https://www.linkedin.com/in/frankieseabrook/" target="_blank" rel="noopener">LinkedIn</a>
-		</p>
 	</div>
-</dialog>
+</details>
 
-<dialog class="panel" id="cv" aria-labelledby="cv-title">
-	<header><h2 id="cv-title">Curriculum vitae</h2><form method="dialog"><button>Close</button></form></header>
+<details class="profile-section">
+	<summary>Curriculum vitae</summary>
 	{jobs.map((job, i) => (
-		<details name="job" open={i === 0}>
-			<summary>{job.title}<small>{job.company} · {job.dates}</small></summary>
+		<details class="job" name="job" open={i === 0}>
+			<summary>
+				{job.title}
+				<small>{job.company} / {job.dates}</small>
+			</summary>
 			<ul>{job.points.map((point) => <li>{point}</li>)}</ul>
 			{job.stack && <p>{job.stack}</p>}
 		</details>
 	))}
 	<p class="study">BA (Hons) Popular Music Production, Southampton Solent University, 2015.</p>
-</dialog>
+</details>
 
-<style is:global>
-	.open { display: flex; gap: .5rem; margin-top: 1rem; }
-	.open button, .panel header button { min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); background: none; font: .8rem ui-monospace, monospace; cursor: pointer; }
-	.open button:hover, .panel header button:hover { border-color: var(--accent); }
-
-	.panel { box-sizing: border-box; width: min(40rem, calc(100% - 1rem)); max-height: min(40rem, calc(100dvh - 1rem)); padding: 1rem; border-color: var(--line); }
-	.panel header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .5rem; }
-	.panel h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
-	.panel details { border-top: 1px solid var(--line); }
-	.panel summary { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .7rem 0; cursor: pointer; list-style: none; }
-	.panel summary::-webkit-details-marker { display: none; }
-	.panel summary::after { content: "+"; grid-area: 1 / 2; color: var(--accent); }
-	.panel [open] summary::after { content: "−"; }
-	.panel summary:hover { color: var(--accent); }
-	.panel summary small { grid-column: 1; color: var(--muted); font-size: .85rem; }
-	.panel details ul { display: grid; gap: .35rem; margin: 0 0 .5rem; padding-left: 1.1rem; list-style: disc; font-size: .9rem; }
-	.panel details p { margin: 0 0 .9rem; color: var(--accent); font: .8rem ui-monospace, monospace; }
-	.panel .study { padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
-
-	.blurb h3 { margin: 1rem 0 .15rem; color: var(--accent); font-size: .95rem; }
-	.blurb p { line-height: 1.6; }
-	.blurb .links { display: flex; gap: .5rem; margin-top: 1rem; }
-	.links a { display: flex; align-items: center; min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); font: .8rem ui-monospace, monospace; }
-	.links a:hover { border-color: var(--accent); }
-
-	@media (max-width: 760px) {
-		.open { margin-top: .5rem; }
+<style>
+	.profile-section > summary {
+		line-height: 1.4;
+		padding-block: .8rem;
+		min-height: 44px;
+		box-sizing: border-box;
+		font-weight: 700;
 	}
+
+	summary { cursor: pointer; }
+	summary::marker { color: var(--link); }
+	summary:hover { color: var(--link); }
+	.blurb, .study { padding-bottom: .85rem; }
+	.blurb h2 { margin: .75rem 0 .15rem; font-size: inherit; }
+	.blurb p, .study { margin: 0; }
+
+	.job {
+		padding: .6rem 0;
+		border-top: 1px dotted var(--rule);
+	}
+
+	.job small {
+		display: block;
+		margin-left: 1rem;
+		color: var(--faint);
+		font-size: .8125rem;
+	}
+
+	.job ul { padding-left: 1.25rem; margin: .55rem 0; }
+	.job li + li { margin-top: .25rem; }
+	.job p, .study { color: var(--faint); font-size: .8125rem; }
+	.job p { margin: .5rem 0 .2rem; }
 </style>

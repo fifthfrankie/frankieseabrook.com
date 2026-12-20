@@ -1,6 +1,5 @@
 ---
-import Shell from '../layouts/Shell.astro';
-import Panels from '../components/Panels.astro';
+import ProfileDetails from '../components/ProfileDetails.astro';
 
 const stack = [
 	'Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow',
@@ -8,78 +7,132 @@ const stack = [
 ];
 ---
 
-<Shell>
-	<div class="landing" id="top">
-		<section aria-labelledby="name">
-			<h1 id="name"><span>Frankie</span> <span>Seabrook</span></h1>
-			<p class="role">Data &amp; AI Engineering Manager</p>
-			<div class="open">
-				<button type="button" data-open="about" aria-haspopup="dialog" disabled>About</button>
-				<button type="button" data-open="cv" aria-haspopup="dialog" disabled>View my CV</button>
-			</div>
-		</section>
-		<section class="stack" aria-labelledby="stack">
-			<h2 id="stack">Tech stack</h2>
-			<ul role="list" aria-labelledby="stack">
-				{stack.map((name) => <li>{name}</li>)}
-			</ul>
-		</section>
-	</div>
-	<Panels />
-</Shell>
+<!doctype html>
+<html lang="en-GB">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="description" content="Frankie Seabrook, Data &amp; AI Engineering Manager." />
+		<link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAIAAAD8GO2jAAAAOUlEQVR4nGMQk9KhKWIYtWDUAiLQ9St/kdGoBaMWkGHQqAVD0AJSDRq1YNSCUQvoUFzjR6MWjAALAK+0XgIqDWAKAAAAAElFTkSuQmCC" />
+		<title>Frankie Seabrook</title>
+	</head>
+	<body>
+		<main class="receipt">
+			<header>
+				<h1>Frankie Seabrook</h1>
+				<p class="role">Data &amp; AI Engineering Manager</p>
+			</header>
+
+			<section class="stack" aria-labelledby="stack-title">
+				<h2 id="stack-title">Tech stack</h2>
+				<ul role="list" aria-labelledby="stack-title">
+					{stack.map((name) => <li>{name}</li>)}
+				</ul>
+			</section>
+
+			<ProfileDetails />
+
+			<footer>
+				<a href="https://github.com/fifthfrankie">GitHub</a>
+				<a href="https://www.linkedin.com/in/frankieseabrook/">LinkedIn</a>
+			</footer>
+		</main>
+	</body>
+</html>
 
 <style>
-	:global(main):has(.landing) { display: grid; align-items: center; }
+	:global(:root) {
+		color-scheme: light dark;
+		--backing: light-dark(#e9e8e1, #181a17);
+		--paper: light-dark(#fbf9ef, #242622);
+		--ink: light-dark(#23241d, #f2f0e5);
+		--faint: light-dark(#535649, #c2c5b7);
+		--rule: light-dark(#898c7d, #838777);
+		--link: light-dark(#285940, #abd4b3);
+	}
 
-	.landing {
-		display: grid;
-		grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-		align-items: end;
-		gap: clamp(2.5rem, 7vw, 7rem);
-		padding-block: 3rem 5rem;
+	:global(body) {
+		margin: 0;
+		background: var(--backing);
+		color: var(--ink);
+		font: .875rem/1.6 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+	}
+
+	:global(:focus-visible) {
+		outline: 2px solid var(--link);
+		outline-offset: 2px;
+	}
+
+	.receipt {
+		position: relative;
+		box-sizing: border-box;
+		width: min(35rem, calc(100% - 2rem));
+		margin: clamp(1.6rem, 8vh, 5rem) auto;
+		padding: clamp(1rem, 5vw, 2.5rem);
+		background: var(--paper);
+	}
+
+	.receipt::after {
+		content: "";
+		position: absolute;
+		inset: 100% 0 auto;
+		height: 6px;
+		background:
+			linear-gradient(135deg, var(--paper) 50%, transparent 0) 0 0 / 12px 6px,
+			linear-gradient(225deg, var(--paper) 50%, transparent 0) 0 0 / 12px 6px;
 	}
 
 	h1 {
 		margin: 0;
-		font: 650 clamp(4rem, 9vw, 8rem)/.91 Geist, system-ui, sans-serif;
+		font-size: clamp(1.45rem, 5.5vw, 2.05rem);
+		line-height: 1.15;
 		letter-spacing: -.055em;
 		text-transform: lowercase;
 	}
 
-	h1 span { display: block; }
-
 	.role {
-		margin: 1.35rem 0 0;
-		color: var(--accent);
-		font-size: clamp(1.12rem, 2vw, 1.5rem);
-		line-height: 1.4;
+		margin: .6rem 0 0;
+		color: var(--faint);
 	}
 
 	.stack {
-		padding-inline-start: 1rem;
-		border-inline-start: 1px solid var(--line);
+		margin-top: 1.25rem;
+		padding: .9rem 0 1rem;
+		border-block: 1px dashed var(--rule);
 	}
 
 	h2 {
-		margin: 0 0 .9rem;
-		color: var(--muted);
-		font: 500 .85rem ui-monospace, monospace;
+		margin: 0 0 .5rem;
+		font-size: inherit;
 	}
 
 	ul {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: .7rem .75rem;
+		gap: .22rem .5rem;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		font-size: .88rem;
-		line-height: 1.35;
 	}
 
-	@media (max-width: 740px) {
-		.landing { grid-template-columns: minmax(0, 1fr); padding-block: 2rem 2.75rem; }
-		h1 { font-size: clamp(3rem, 14.5vw, 6rem); }
-		.stack { max-width: 25rem; }
+	footer {
+		display: flex;
+		gap: 1.35rem;
+		padding-top: .35rem;
+		border-top: 1px dashed var(--rule);
+	}
+
+	a {
+		display: inline-flex;
+		min-height: 44px;
+		align-items: center;
+		color: var(--link);
+		text-underline-offset: .18em;
+	}
+
+	a:hover { text-decoration-thickness: .13em; }
+
+	@media (max-width: 360px) {
+		ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	}
 </style>
