@@ -83,8 +83,8 @@ const commands = [
 				if (!frame) context.clearRect(0, 0, innerWidth, innerHeight);
 			}
 
-			// Target cursor, after React Bits: four brackets spin round the pointer and snap
-			// round a link or the name. Mouse only; touch keeps the normal behaviour.
+			// Target cursor, after React Bits: four brackets turn while the pointer moves, settle
+			// square when it stops, and snap round a link or the name. Mouse only; touch keeps the normal behaviour.
 			const reticle = document.querySelector<HTMLElement>('.reticle')!;
 			const dot = document.querySelector<HTMLElement>('.reticle-dot')!;
 			const fine = matchMedia('(hover: hover) and (pointer: fine)');
@@ -93,6 +93,7 @@ const commands = [
 			let target: Element | null = null;
 			let aiming = 0;
 			let before = 0;
+			let moved = 0;
 
 			function show(on: boolean) {
 				reticle.hidden = dot.hidden = !on;
@@ -103,14 +104,19 @@ const commands = [
 				before = now;
 				const rect = target?.getBoundingClientRect();
 				const goal = { x: pointer.x, y: pointer.y, w: 36, h: 36 };
+				const spinning = !rect && !paused && now - moved < 250;
+				// Where the brackets come to rest: upright on a target, else the next square position.
+				const step = rect ? 360 : 90;
+				const upright = Math.round(box.turn / step) * step;
 				if (rect) {
 					const cx = rect.x + rect.width / 2, cy = rect.y + rect.height / 2;
 					// Lean a little towards the pointer while locked.
 					Object.assign(goal, { x: cx + (pointer.x - cx) * .08, y: cy + (pointer.y - cy) * .08, w: rect.width + 12, h: rect.height + 12 });
-					box.turn += (Math.round(box.turn / 360) * 360 - box.turn) * (1 - Math.exp(-dt * 18));
-				} else if (!paused) box.turn += dt * 180;
+				}
+				if (spinning) box.turn += dt * 180;
+				else box.turn += (upright - box.turn) * (1 - Math.exp(-dt * 18));
 				const ease = 1 - Math.exp(-dt * (rect ? 18 : 40));
-				let gap = 0;
+				let gap = spinning ? 0 : Math.abs(upright - box.turn);
 				for (const key of ['x', 'y', 'w', 'h'] as const) {
 					box[key] += (goal[key] - box[key]) * ease;
 					gap += Math.abs(goal[key] - box[key]);
@@ -119,8 +125,7 @@ const commands = [
 				reticle.style.height = `${box.h}px`;
 				reticle.style.transform = `translate(${box.x - box.w / 2}px, ${box.y - box.h / 2}px) rotate(${box.turn}deg)`;
 				// Rest once nothing is left to move.
-				const spinning = !rect && !paused;
-				aiming = !reticle.hidden && (spinning || rect || gap > .1) ? requestAnimationFrame(steer) : 0;
+				aiming = !reticle.hidden && (spinning || gap > .1) ? requestAnimationFrame(steer) : 0;
 				if (!aiming) before = 0;
 			}
 
@@ -129,6 +134,7 @@ const commands = [
 				const element = node as Element;
 				pointer.x = clientX;
 				pointer.y = clientY;
+				moved = performance.now();
 				// The command menu keeps the normal cursor: the brackets cannot draw over it.
 				const on = pointerType === 'mouse' && fine.matches && !element.closest('dialog');
 				if (on && reticle.hidden) Object.assign(box, pointer);
@@ -398,6 +404,7 @@ const commands = [
 			var(--bar) 0 100% / 12px 3px, var(--bar) 0 100% / 3px 12px, var(--bar) 100% 100% / 12px 3px, var(--bar) 100% 100% / 3px 12px;
 		background-repeat: no-repeat;
 		transition: scale .1s;
+		will-change: transform;
 	}
 	.reticle.pressed { scale: .9; }
 	.reticle-dot { width: 4px; height: 4px; margin: -2px; border-radius: 50%; background: var(--ink); }
