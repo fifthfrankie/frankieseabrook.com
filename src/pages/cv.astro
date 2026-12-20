@@ -1,10 +1,9 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import BrandLayout from '../layouts/BrandLayout.astro';
 ---
 
-<Layout>
-	<main>
-		<a href="/" class="back">< back</a>
+<BrandLayout title="CV | Frankie Seabrook" description="Experience and skills from Frankie Seabrook’s work in data and business intelligence." section="cv">
+	<main id="main" class="interior site-width">
 
 		<div id="login">
 			<h1>cv</h1>
@@ -14,7 +13,7 @@ import Layout from '../layouts/Layout.astro';
 				<div class="bar" draggable="true" data-value="3" style="--h: 90%"></div>
 				<div class="bar" draggable="true" data-value="1" style="--h: 30%"></div>
 			</div>
-					</div>
+		</div>
 
 		<div id="cv" class="hidden">
 			<header>
@@ -133,36 +132,22 @@ import Layout from '../layouts/Layout.astro';
 
 			</div>
 	</main>
-</Layout>
+</BrandLayout>
 
 <style>
-	:global(body) {
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	}
-	main {
-		max-width: 600px;
-		margin: 0 auto;
-		padding: 4rem 2rem;
-	}
-	.back {
-		color: var(--text);
-		text-decoration: none;
-		opacity: 0.6;
-	}
-	.back:hover { opacity: 1; }
+	main { max-width: 680px; }
 	.hidden { display: none; }
 
 	/* login */
 	#login {
-		margin-top: 4rem;
 		text-align: center;
 	}
 	#login h1 {
-		font-size: 2rem;
+		font-size: clamp(3.5rem, 8vw, 6.5rem);
 		margin: 0 0 0.5rem;
 	}
 	#login p {
-		opacity: 0.5;
+		color: var(--text-muted);
 		margin: 0 0 2rem;
 	}
 	#captcha {
@@ -176,10 +161,13 @@ import Layout from '../layouts/Layout.astro';
 	.bar {
 		width: 50px;
 		height: var(--h);
-		background: var(--text);
-		border-radius: 4px;
+		background: var(--accent);
+		border-radius: 6px;
 		cursor: grab;
 		transition: transform 0.15s, opacity 0.15s;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.bar { transition: none; }
 	}
 	.bar:hover {
 		transform: scale(1.05);
