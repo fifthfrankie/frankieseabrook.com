@@ -1,67 +1,89 @@
 ---
-import Layout from '../layouts/Layout.astro';
+import { readFileSync } from 'node:fs';
+import Shell from '../layouts/Shell.astro';
+import { stack } from '../data';
+
+// Inlined so the outline can be traced on hover. These are the repo's own files.
+const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').replace(/<title>.*?<\/title>/, '');
+
+const session = [
+	['whoami', 'Frankie Seabrook'],
+	['cat role.txt', 'Data & AI Engineering Manager'],
+	['ls stack/', stack.map(([, name]) => name.toLowerCase()).join('  ')],
+];
+
 ---
 
-<Layout>
-	<main>
-		<h1 class="logo" data-text="frankie seabrook" data-alt="data consultant">frankie seabrook</h1>
-		<nav class="nav">
-			<a href="/portfolio">portfolio</a>
-			<a href="/cv">cv</a>
-			<a href="/blog">blog</a>
-		</nav>
-	</main>
-</Layout>
-
-<style>
-	:global(body) {
-		font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-	}
-	main {
-		min-height: 100vh;
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		justify-content: center;
-		text-align: center;
-	}
-	.logo {
-		font-size: clamp(2rem, 8vw, 5rem);
-		font-weight: 600;
-		letter-spacing: -0.02em;
-		margin: 0;
-	}
-	.nav {
-		display: flex;
-		gap: 2rem;
-		margin-top: 2rem;
-	}
-	.nav a {
-		color: var(--text);
-		text-decoration: none;
-		font-size: 1.25rem;
-	}
-	.nav a:hover {
-		opacity: 0.6;
-	}
-</style>
-
-<script>
-	const logo = document.querySelector('.logo') as HTMLElement;
-	const mainText = logo?.dataset.text || '';
-	const altText = logo?.dataset.alt || '';
-
-	function flicker() {
-		if (!logo) return;
-		logo.style.opacity = '0.1';
-		setTimeout(() => { logo.style.opacity = '1'; }, 80);
-		setTimeout(() => { logo.style.opacity = '0.5'; }, 150);
-		setTimeout(() => { logo.style.opacity = '1'; }, 200);
-		setTimeout(() => { logo.style.opacity = '0.1'; logo.textContent = altText; }, 280);
-		setTimeout(() => { logo.style.opacity = '1'; }, 360);
-		setTimeout(() => { logo.style.opacity = '0.1'; }, 500);
-		setTimeout(() => { logo.style.opacity = '1'; logo.textContent = mainText; }, 580);
-	}
-
-	setTimeout(() => { flicker(); setInterval(flicker, 5000); }, 2000);
-</script>
+<Shell>
+			<section class="hero" id="top">
+				<div class="intro">
+					<div>
+						<div class="name">
+							<h1><span>Frankie</span> <span>Seabrook</span></h1>
+							<!-- A hotter copy, shown only around the pointer. -->
+							<div class="charge" aria-hidden="true"><span>Frankie</span> <span>Seabrook</span></div>
+						</div>
+						<!-- Turns the name into a crackling outline: ring the letters, then jitter the ring with noise. -->
+						<svg class="zap" width="0" height="0" aria-hidden="true">
+							<filter id="electric" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB">
+								<feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="wide" />
+								<feComposite in="wide" in2="SourceAlpha" operator="out" result="ring" />
+								<feFlood flood-color="#c9fbf6" />
+								<feComposite in2="ring" operator="in" result="line" />
+								<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="1" result="noise">
+									<animate attributeName="seed" values="1;2;3;4;5;6;7;8;9;10" dur="1.6s" calcMode="discrete" repeatCount="indefinite" />
+								</feTurbulence>
+								<feDisplacementMap in="line" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="bolt" />
+								<feDisplacementMap in="line" in2="noise" scale="13" xChannelSelector="G" yChannelSelector="R" />
+								<feComponentTransfer result="stray"><feFuncA type="linear" slope="0.3" /></feComponentTransfer>
+								<feGaussianBlur in="bolt" stdDeviation="7" />
+								<feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .85  0 0 0 0 .85  0 0 0 2 0" result="glow" />
+								<feFlood flood-color="#eef4f1" flood-opacity="0.32" />
+								<feComposite in2="SourceAlpha" operator="in" result="body" />
+								<feMerge>
+									<feMergeNode in="glow" />
+									<feMergeNode in="body" />
+									<feMergeNode in="stray" />
+									<feMergeNode in="bolt" />
+								</feMerge>
+							</filter>
+							<filter id="charged" x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB">
+								<feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="wide" />
+								<feComposite in="wide" in2="SourceAlpha" operator="out" result="ring" />
+								<feFlood flood-color="#ffffff" />
+								<feComposite in2="ring" operator="in" result="line" />
+								<feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="3" result="noise">
+									<animate attributeName="seed" values="3;9;1;7;5;11" dur="0.36s" calcMode="discrete" repeatCount="indefinite" />
+								</feTurbulence>
+								<feDisplacementMap in="line" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" result="bolt" />
+								<feDisplacementMap in="line" in2="noise" scale="38" xChannelSelector="G" yChannelSelector="R" result="arc" />
+								<feGaussianBlur in="bolt" stdDeviation="6" />
+								<feColorMatrix type="matrix" values="0 0 0 0 .4  0 0 0 0 1  0 0 0 0 1  0 0 0 3 0" result="glow" />
+								<feMerge>
+									<feMergeNode in="glow" />
+									<feMergeNode in="arc" />
+									<feMergeNode in="bolt" />
+								</feMerge>
+							</filter>
+						</svg>
+						<p class="role">Data &amp; AI Engineering Manager</p>
+						<p class="slug" data-decode>&gt;&gt; ingest-transform-analyse</p>
+					</div>
+					<div id="terminal">
+				<div class="card terminal">
+					{session.map(([command, output], index) => (
+						<div style={`--n: ${index}`}>
+							<p class="command">$ {command}</p>
+							<p>{output}</p>
+						</div>
+					))}
+				</div>
+					</div>
+				</div>
+				<ul aria-label="Tech stack">
+					{stack.map(([file, name, href]) => (
+						<li><a href={href} target="_blank" rel="noopener"><span class="mark" set:html={art(file)} aria-hidden="true"></span>{name}</a></li>
+					))}
+				</ul>
+			</section>
+</Shell>
