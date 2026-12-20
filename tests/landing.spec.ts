@@ -76,14 +76,15 @@ test('opens About and CV from the nav with JavaScript disabled', async ({ page }
 	await expect(cv).toBeHidden();
 });
 
-test('the runner starts by default, loops, and can be paused', async ({ page }) => {
+test('the runner and snowfall loop without controls and respect reduced motion', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
 	const runner = page.locator('.runner');
-	const pause = page.getByRole('checkbox', { name: 'Pause runner' });
-	await expect(pause).not.toBeChecked();
+	const snow = page.locator('.snowfall');
+	await expect(page.getByRole('checkbox', { name: 'Pause runner' })).toHaveCount(0);
 	await expect(runner).toHaveCSS('animation-iteration-count', 'infinite');
 	await expect(runner).toHaveCSS('animation-play-state', 'running');
+	await expect(snow).toHaveCSS('pointer-events', 'none');
 
 	const positions = await runner.evaluate((element) => {
 		const [animation] = element.getAnimations();
@@ -97,18 +98,13 @@ test('the runner starts by default, loops, and can be paused', async ({ page }) 
 	expect(positions[2]).toBeLessThan(positions[1]);
 	expect(positions[3]).toBeCloseTo(positions[1]);
 
-	await pause.press('Space');
-	await expect(pause).toBeChecked();
-	await expect(runner).toHaveCSS('animation-play-state', 'paused');
-	await pause.press('Space');
-	await expect(runner).toHaveCSS('animation-play-state', 'running');
+	const snowLayers = await snow.evaluate((element) => ['::before', '::after'].map((layer) => {
+		const style = getComputedStyle(element, layer);
+		return [style.animationName, style.animationIterationCount];
+	}));
+	expect(snowLayers).toEqual([['snowfall', 'infinite'], ['snowfall', 'infinite']]);
 
-	await pause.press('Space');
-	await expect(pause).toBeChecked();
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.reload();
-	await expect(pause).not.toBeChecked();
-	await expect(runner).toHaveCSS('animation-duration', '4.8s');
-	await expect(runner).toHaveCSS('animation-iteration-count', 'infinite');
-	await expect(runner).toHaveCSS('animation-play-state', 'running');
+	await expect(runner).toHaveCSS('animation-name', 'none');
+	await expect(snow).toBeHidden();
 });

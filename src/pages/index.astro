@@ -33,9 +33,8 @@ const stack = [
 					<h1>Frankie Seabrook</h1>
 					<p class="role">Data &amp; AI Engineering Manager</p>
 				</div>
-				<div class="runway">
-					<input id="pause-runner" class="runner-toggle" type="checkbox" aria-label="Pause runner" autocomplete="off" />
-					<div class="track" aria-hidden="true">
+				<div class="runway" aria-hidden="true">
+					<div class="track">
 						<div class="runner">
 							<div class="runner-figure">
 								<span class="santa-hat"></span>
@@ -44,9 +43,6 @@ const stack = [
 							</div>
 						</div>
 					</div>
-					<label class="runner-control" for="pause-runner" title="Pause runner">
-						<span aria-hidden="true"></span>
-					</label>
 				</div>
 				<nav aria-label="Profile">
 					<button type="button" popovertarget="about" aria-haspopup="dialog">About</button>
@@ -75,6 +71,7 @@ const stack = [
 				<a href="https://www.linkedin.com/in/frankieseabrook/">LinkedIn</a>
 			</footer>
 		</main>
+		<div class="snowfall" aria-hidden="true"></div>
 	</body>
 </html>
 
@@ -136,62 +133,16 @@ const stack = [
 	.runway {
 		--holly: #b51f32;
 		--run-leg: 2.4s;
-		position: relative;
-		display: flex;
 		min-width: 0;
-		align-items: center;
-		gap: .15rem;
 		color: var(--link);
 	}
 
 	@media (prefers-color-scheme: dark) { .runway { --holly: #ff8a95; } }
 
 	.track {
-		flex: 1;
-		min-width: 0;
 		padding-bottom: 3px;
 		background: repeating-linear-gradient(-45deg, var(--holly) 0 2px, transparent 2px 5px) bottom / 100% 2px no-repeat;
 	}
-
-	.runner-control {
-		display: grid;
-		flex: 0 0 44px;
-		height: 44px;
-		place-items: center;
-		cursor: pointer;
-	}
-
-	.runner-toggle {
-		position: absolute;
-		top: 0;
-		right: 0;
-		width: 44px;
-		height: 44px;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
-	}
-
-	.runner-control span {
-		pointer-events: none;
-		box-sizing: border-box;
-		width: 8px;
-		height: 10px;
-		border-inline: 2px solid currentColor;
-	}
-
-	.runner-toggle:checked ~ .runner-control span {
-		width: 0;
-		height: 0;
-		border: 5px solid transparent;
-		border-left: 8px solid currentColor;
-		border-right: 0;
-	}
-
-	.runner-toggle:focus-visible ~ .runner-control { outline: 2px solid var(--link); outline-offset: -3px; }
-	.runner-toggle:checked ~ .track .runner,
-	.runner-toggle:checked ~ .track .runner-figure,
-	.runner-toggle:checked ~ .track i { animation-play-state: paused; }
 
 	.runner {
 		width: calc(100% - 2rem);
@@ -296,9 +247,45 @@ const stack = [
 		to { transform: rotate(53deg); }
 	}
 
+	.snowfall {
+		position: fixed;
+		inset: 0;
+		overflow: hidden;
+		pointer-events: none;
+		--flake: light-dark(rgb(65 112 147 / .32), rgb(223 241 255 / .55));
+	}
+
+	.snowfall::before, .snowfall::after {
+		content: "";
+		position: absolute;
+		inset: calc(-1 * var(--fall-distance)) 0 0;
+		--fall-distance: 280px;
+		background:
+			radial-gradient(circle at 13% 17%, var(--flake) 1.5px, transparent 2.5px),
+			radial-gradient(circle at 61% 9%, var(--flake) 1px, transparent 2px),
+			radial-gradient(circle at 76% 46%, var(--flake) 2px, transparent 3px),
+			radial-gradient(circle at 28% 65%, var(--flake) 1px, transparent 2px),
+			radial-gradient(circle at 47% 89%, var(--flake) 1.5px, transparent 2.5px),
+			radial-gradient(circle at 91% 74%, var(--flake) 1px, transparent 2px);
+		background-size: 310px var(--fall-distance);
+		animation: snowfall 13s linear infinite;
+	}
+
+	.snowfall::after {
+		--fall-distance: 370px;
+		background-position: 100px 50px;
+		background-size: 430px var(--fall-distance);
+		opacity: .6;
+		animation-duration: 19s;
+	}
+
+	@keyframes snowfall {
+		to { transform: translateY(var(--fall-distance)); }
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.runway { --run-leg: 4.8s; }
-		.runner i { animation-duration: .6s; }
+		.runner, .runner-figure, .runner i { animation: none; }
+		.snowfall { display: none; }
 	}
 
 	h1 {
