@@ -10,3 +10,26 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 		expect((await request.get(path)).status(), path).toBe(404);
 	}
 });
+
+test('switches through all four Geist themes with the keyboard', async ({ page }) => {
+	await page.goto('/');
+	const heading = page.getByRole('heading');
+	const themes = [
+		['Sans', 'Geist', 'rgb(22, 26, 44)'],
+		['Serif', 'Geist Serif', 'rgb(243, 239, 228)'],
+		['Mono', 'Geist Mono', 'rgb(20, 37, 31)'],
+		['Pixel', 'Geist Pixel', 'rgb(37, 33, 108)'],
+	];
+
+	await page.getByRole('radio', { name: 'Sans' }).focus();
+	for (const [index, [name, font, background]] of themes.entries()) {
+		if (index > 0) await page.keyboard.press('ArrowRight');
+		await expect(page.getByRole('radio', { name })).toBeChecked();
+		await expect(page.locator('body')).toHaveCSS('background-color', background);
+		await expect(heading).toHaveCSS('font-family', new RegExp('^"?' + font + '"?,'));
+		await expect.poll(() => page.evaluate(async (family) => {
+			await document.fonts.ready;
+			return [...document.fonts].some((face) => face.family.replaceAll('"', '') === family && face.status === 'loaded');
+		}, font)).toBe(true);
+	}
+});
