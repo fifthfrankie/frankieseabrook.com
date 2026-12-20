@@ -76,7 +76,7 @@ test('opens About and CV from the nav with JavaScript disabled', async ({ page }
 	await expect(cv).toBeHidden();
 });
 
-test('the runner and snowfall loop without controls and respect reduced motion', async ({ page }) => {
+test('Christmas effects loop by default and can be hidden from About', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
 	const runner = page.locator('.runner');
@@ -105,6 +105,19 @@ test('the runner and snowfall loop without controls and respect reduced motion',
 	expect(snowLayers).toEqual([['snowfall', 'infinite'], ['snowfall', 'infinite']]);
 
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await expect(runner).toHaveCSS('animation-name', 'none');
+	await page.reload();
+	await expect(runner).toHaveCSS('animation-duration', '4.8s');
+	await expect(runner).toHaveCSS('animation-play-state', 'running');
+	await expect(snow).toBeVisible();
+	await expect.poll(() => snow.evaluate((element) => getComputedStyle(element, '::before').animationDuration)).toBe('26s');
+
+	await page.getByRole('button', { name: 'About' }).click();
+	const about = page.getByRole('dialog', { name: 'About' });
+	const hideEffects = about.getByRole('checkbox', { name: 'Hide Christmas effects' });
+	await hideEffects.check();
+	await expect(runner).toBeHidden();
 	await expect(snow).toBeHidden();
+	await hideEffects.uncheck();
+	await expect(runner).toBeVisible();
+	await expect(snow).toBeVisible();
 });
