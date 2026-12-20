@@ -36,7 +36,6 @@ const metrics = [
 
 <dialog class="panel" id="query" aria-labelledby="query-title">
 	<header><h2 id="query-title">query my career</h2><form method="dialog"><button>close</button></form></header>
-	<p class="note">sample data: placeholders, not real projects.</p>
 	<input type="search" aria-label="Search systems" placeholder="search stack, domain, status" autocomplete="off" />
 	<div class="chips">
 		{chips.map(([id, label]) => <button type="button" data-preset={id} aria-pressed={String(id === 'all')}>{label}</button>)}
@@ -131,7 +130,7 @@ const metrics = [
 	.panel > * { flex: none; }
 	.panel header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 	.panel h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
-	.note, .count, .panel figcaption { margin: 0; color: var(--muted); font-size: .75rem; }
+	.count, .panel figcaption { margin: 0; color: var(--muted); font-size: .75rem; }
 	.panel input[type="search"] { border: 1px solid var(--line); }
 	.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 
