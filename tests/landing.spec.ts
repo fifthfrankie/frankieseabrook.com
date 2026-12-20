@@ -47,19 +47,43 @@ test('lists the tech stack with a logo for each', async ({ page, request }) => {
 	}
 });
 
-test('picking a tool describes it by click and keyboard', async ({ page }) => {
+test('arrow keys and clicks switch the tool', async ({ page }) => {
 	await page.goto('/');
-	const caption = page.getByRole('status');
-	const kafka = page.getByRole('radio', { name: 'Kafka' });
-	await kafka.click();
-	await expect(caption).toHaveText('Streams events between systems as they happen.');
+	await page.getByText('Pause motion').click();
+	const tool = (name: string) => page.getByRole('radio', { name, exact: true });
 
-	await kafka.press('ArrowRight');
-	await expect(page.getByRole('radio', { name: 'Airflow' })).toBeChecked();
-	await expect(caption).toHaveText('Schedules and monitors pipelines.');
+	await page.keyboard.press('ArrowRight');
+	await expect(tool('SQL')).toBeChecked();
+	await page.keyboard.press('ArrowLeft');
+	await page.keyboard.press('ArrowLeft');
+	await expect(tool('dbt')).toBeChecked();
+	await tool('Kafka').click();
+	await page.keyboard.press('ArrowRight');
+	await expect(tool('Airflow')).toBeChecked();
+	await expect(tool('Airflow')).toBeFocused();
 });
 
-test('orbs lean towards the pointer until motion is paused', async ({ page }) => {
+test('keys 1 to 4 switch the theme', async ({ page }) => {
+	await page.goto('/');
+	for (const [key, name] of [['2', 'Serif'], ['3', 'Mono'], ['4', 'Pixel'], ['1', 'Sans']]) {
+		await page.keyboard.press(key);
+		await expect(page.getByRole('radio', { name })).toBeChecked();
+	}
+});
+
+test('logos take turns until paused', async ({ page }) => {
+	await page.clock.install();
+	await page.goto('/');
+	const sql = page.getByRole('radio', { name: 'SQL', exact: true });
+	await page.clock.runFor(3100);
+	await expect(sql).toBeChecked();
+
+	await page.getByText('Pause motion').click();
+	await page.clock.runFor(10_000);
+	await expect(sql).toBeChecked();
+});
+
+test('logos lean towards the pointer until motion is paused', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
 	const orb = page.locator('.tools label').filter({ hasText: 'Kafka' });
