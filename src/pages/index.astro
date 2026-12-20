@@ -1,5 +1,10 @@
 ---
-import LearningField from "../components/LearningField.astro";
+
+const stack = [
+	['databricks', 'Databricks'], ['sql', 'SQL'], ['python', 'Python'],
+	['r', 'R'], ['apachekafka', 'Kafka'], ['apacheairflow', 'Airflow'],
+	['terraform', 'Terraform'], ['snowflake', 'Snowflake'], ['dbt', 'dbt'],
+];
 
 const themes = [
 	{ id: 'sans', label: 'Sans' },
@@ -36,7 +41,11 @@ const themes = [
 				<h1><span>Frankie</span> <span>Seabrook</span></h1>
 				<p class="role">AI Engineering Lead</p>
 			</div>
-			<LearningField />
+			<ul class="stack" aria-label="Tech stack">
+				{stack.map(([file, name]) => (
+					<li><span style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span>{name}</li>
+				))}
+			</ul>
 		</main>
 	</body>
 </html>
@@ -74,7 +83,6 @@ const themes = [
 		--paper: #161a2c;
 		--ink: #f5f3ff;
 		--accent: #cbc4ff;
-		--other: #6fd9bd;
 		--type: Geist, system-ui, sans-serif;
 		--heading-size: clamp(3.75rem, 8.1vw, 7.35rem);
 		--heading-weight: 680;
@@ -99,7 +107,6 @@ const themes = [
 		--paper: #f3efe4;
 		--ink: #29253a;
 		--accent: #614966;
-		--other: #1f6f63;
 		--type: "Geist Serif", Georgia, serif;
 		--heading-weight: 400;
 		--role-weight: 400;
@@ -110,7 +117,6 @@ const themes = [
 		--paper: #14251f;
 		--ink: #edf6ee;
 		--accent: #a5d7b2;
-		--other: #f2bd72;
 		--type: "Geist Mono", ui-monospace, monospace;
 		--heading-size: clamp(3rem, 7.1vw, 6rem);
 		--tracking: -.065em;
@@ -120,7 +126,6 @@ const themes = [
 		--paper: #25216c;
 		--ink: #fff6df;
 		--accent: #ffc47d;
-		--other: #7fdcff;
 		--type: "Geist Pixel", ui-monospace, monospace;
 		--heading-size: clamp(3rem, 7.1vw, 6rem);
 		--heading-weight: 500;
@@ -144,6 +149,23 @@ const themes = [
 	}
 
 	.identity { min-width: 0; }
+	.stack {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 2.5rem .5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		text-align: center;
+		font: .875rem Geist, system-ui, sans-serif;
+	}
+	.stack span {
+		display: block;
+		height: 44px;
+		margin-bottom: .75rem;
+		background: currentColor;
+		mask: var(--logo) center / contain no-repeat;
+	}
 	h1 span { display: block; }
 
 	h1 {
@@ -267,6 +289,7 @@ const themes = [
 	}
 
 	@media (forced-colors: active) {
+		.stack span { background: CanvasText; forced-color-adjust: none; }
 		.theme-icon { color: ButtonText; forced-color-adjust: none; }
 		.theme-switcher input:checked + .theme-tile { border-color: Highlight; }
 	}

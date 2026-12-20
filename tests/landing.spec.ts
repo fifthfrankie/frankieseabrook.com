@@ -37,30 +37,12 @@ test('switches through all four Geist themes with the keyboard', async ({ page }
 	await expect(sans).toBeChecked();
 });
 
-test('learns the pattern and adapts to a clicked point, then starts over', async ({ page }) => {
+test('lists the tech stack with a logo for each', async ({ page, request }) => {
 	await page.goto('/');
-	const demo = page.getByRole('region', { name: 'Watch a neural network learn' });
-	const score = demo.getByRole('status');
-	const field = demo.getByRole('application');
-	await expect(score).toHaveText('Gets 60 of 60 points right.', { timeout: 20_000 });
-
-	await field.click({ position: { x: 20, y: 20 } });
-	await expect(score).toHaveText(/of 61 points right/, { timeout: 20_000 });
-
-	await demo.getByRole('button', { name: 'Start over' }).click();
-	await expect(score).toHaveText('Gets 60 of 60 points right.', { timeout: 20_000 });
-});
-
-test('adds a point from the keyboard', async ({ page }) => {
-	await page.goto('/');
-	const demo = page.getByRole('region', { name: 'Watch a neural network learn' });
-	const field = demo.getByRole('application');
-
-	await demo.getByRole('radio', { name: 'Circle' }).focus();
-	await page.keyboard.press('ArrowRight');
-	await expect(demo.getByRole('radio', { name: 'Square' })).toBeChecked();
-	await field.focus();
-	await field.press('ArrowLeft');
-	await field.press('Enter');
-	await expect(demo.getByRole('status')).toHaveText(/of 61 points right/, { timeout: 20_000 });
+	const items = page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem');
+	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
+	for (const logo of await items.locator('span').all()) {
+		const path = (await logo.getAttribute('style'))!.match(/\/logos\/\w+\.svg/)![0];
+		expect((await request.get(path)).status(), path).toBe(200);
+	}
 });
