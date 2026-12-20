@@ -33,11 +33,18 @@ const stack = [
 					<h1>Frankie Seabrook</h1>
 					<p class="role">Data &amp; AI Engineering Manager</p>
 				</div>
-				<div class="runway" aria-hidden="true">
-					<div class="runner">
-						<i class="arm"></i><i class="arm back"></i>
-						<i class="leg"></i><i class="leg back"></i>
+				<div class="runway">
+					<div class="track" aria-hidden="true">
+						<div class="runner">
+							<span class="santa-hat"></span>
+							<i class="arm"></i><i class="arm back"></i>
+							<i class="leg"></i><i class="leg back"></i>
+						</div>
 					</div>
+					<label class="runner-control" title="Pause runner">
+						<input type="checkbox" aria-label="Pause runner" />
+						<span aria-hidden="true"></span>
+					</label>
 				</div>
 				<nav aria-label="Profile">
 					<button type="button" popovertarget="about" aria-haspopup="dialog">About</button>
@@ -125,16 +132,66 @@ const stack = [
 	nav button:hover { border-color: var(--link); color: var(--link); }
 
 	.runway {
-		container-type: inline-size;
+		--holly: light-dark(#b51f32, #ff8a95);
+		display: flex;
+		min-width: 0;
+		align-items: center;
+		gap: .15rem;
 		color: var(--link);
 	}
+
+	.track {
+		container-type: inline-size;
+		flex: 1;
+		min-width: 0;
+		padding-bottom: 3px;
+		background: repeating-linear-gradient(-45deg, var(--holly) 0 2px, transparent 2px 5px) bottom / 100% 2px no-repeat;
+	}
+
+	.runner-control {
+		position: relative;
+		display: grid;
+		flex: 0 0 44px;
+		height: 44px;
+		place-items: center;
+		cursor: pointer;
+	}
+
+	.runner-control input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: inherit;
+	}
+
+	.runner-control span {
+		pointer-events: none;
+		box-sizing: border-box;
+		width: 8px;
+		height: 10px;
+		border-inline: 2px solid currentColor;
+	}
+
+	.runner-control input:checked + span {
+		width: 0;
+		height: 0;
+		border: 5px solid transparent;
+		border-left: 8px solid currentColor;
+		border-right: 0;
+	}
+
+	.runner-control:has(:focus-visible) { outline: 2px solid var(--link); outline-offset: -3px; }
+	.runway:has(:checked) .runner, .runway:has(:checked) .runner i { animation-play-state: paused; }
 
 	.runner {
 		position: relative;
 		width: 2rem;
 		height: 2rem;
 		margin-top: .35rem;
-		animation: run 4.8s linear both;
+		animation: run 4.8s linear infinite;
 	}
 
 	.runner::before, .runner::after, .runner i {
@@ -149,6 +206,30 @@ const stack = [
 		height: 7px;
 		border: 1.5px solid;
 		border-radius: 50%;
+	}
+
+	.santa-hat {
+		position: absolute;
+		z-index: 1;
+		inset: -5px auto auto 14px;
+		width: 11px;
+		height: 6px;
+		background: var(--holly);
+		border-radius: 80% 25% 0 0;
+		border-bottom: 2px solid #fff;
+		transform: rotate(12deg);
+	}
+
+	.santa-hat::after {
+		content: "";
+		position: absolute;
+		top: -1px;
+		right: -2px;
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: #fff;
+		outline: 1px solid var(--holly);
 	}
 
 	.runner::after {
@@ -166,7 +247,7 @@ const stack = [
 		border-radius: 1px;
 		background: currentColor;
 		transform-origin: top;
-		animation: stride .3s ease-in-out 16 alternate both;
+		animation: stride .3s ease-in-out infinite alternate both;
 	}
 
 	.runner i::after {
@@ -201,6 +282,7 @@ const stack = [
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.runner-control { display: none; }
 		.runner, .runner i { animation: none; }
 		.runner .arm, .runner .leg.back { transform: rotate(-30deg); }
 		.runner .leg, .runner .arm.back { transform: rotate(30deg); }
