@@ -163,10 +163,12 @@ for (const [width, height] of [[1280, 800], [1280, 620], [375, 812], [375, 667],
 	});
 }
 
-test('the motion button pauses and plays', async ({ page }) => {
+test('the outline rests between bursts and crackles on hover', async ({ page }) => {
 	await page.goto('/');
-	await page.getByRole('button', { name: 'Pause motion' }).click();
-	expect(await page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused())).toBe(true);
-	await page.getByRole('button', { name: 'Play motion' }).click();
-	expect(await page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused())).toBe(false);
+	const resting = () => page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused());
+	await expect.poll(resting).toBe(true);
+	await page.getByRole('heading', { level: 1 }).hover();
+	await expect.poll(resting).toBe(false);
+	await page.mouse.move(5, 5);
+	await expect.poll(resting).toBe(true);
 });
