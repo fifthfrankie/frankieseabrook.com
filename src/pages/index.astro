@@ -1,3 +1,12 @@
+---
+const themes = [
+	{ id: 'sans', label: 'Sans' },
+	{ id: 'serif', label: 'Serif' },
+	{ id: 'mono', label: 'Mono' },
+	{ id: 'pixel', label: 'Pixel' },
+];
+---
+
 <!doctype html>
 <html lang="en">
 	<head>
@@ -12,6 +21,14 @@
 			<h1>Frankie Seabrook</h1>
 			<p>AI Engineering Lead</p>
 		</main>
+		<div class="theme-switcher" role="group" aria-label="Theme">
+			{themes.map(({ id, label }) => (
+				<label>
+					<input type="radio" name="theme" value={id} checked={id === 'sans'} />
+					<span>{label}</span>
+				</label>
+			))}
+		</div>
 	</body>
 </html>
 
@@ -23,36 +40,139 @@
 		font-display: swap;
 	}
 
+	@font-face {
+		font-family: "Geist Serif";
+		src: url("/fonts/geist-serif.woff2") format("woff2");
+		font-weight: 400;
+		font-display: swap;
+	}
+
+	@font-face {
+		font-family: "Geist Mono";
+		src: url("/fonts/geist-mono.woff2") format("woff2");
+		font-weight: 100 900;
+		font-display: swap;
+	}
+
+	@font-face {
+		font-family: "Geist Pixel";
+		src: url("/fonts/geist-pixel.woff2") format("woff2");
+		font-weight: 500;
+		font-display: swap;
+	}
+
 	body {
+		--paper: #161a2c;
+		--ink: #f5f3ff;
+		--accent: #cbc4ff;
+		--type: Geist, system-ui, sans-serif;
+		--heading-size: clamp(2.6rem, 7.7vw, 6.75rem);
+		--heading-weight: 680;
+		--role-weight: 450;
+		--tracking: -.07em;
+		--content-width: min(58rem, calc(100% - 3rem));
+		--controls-inset: clamp(1.25rem, 4vw, 2rem);
+		position: relative;
 		display: grid;
 		align-items: center;
 		min-height: 100vh;
 		min-height: 100svh;
 		margin: 0;
-		background: #161a2c;
-		color: #f5f3ff;
-		font-family: Geist, system-ui, sans-serif;
+		background: var(--paper);
+		color: var(--ink);
+		font-family: var(--type);
+	}
+
+	body:has([value="serif"]:checked) {
+		--paper: #f3efe4;
+		--ink: #29253a;
+		--accent: #614966;
+		--type: "Geist Serif", Georgia, serif;
+		--heading-weight: 400;
+		--role-weight: 400;
+		--tracking: -.045em;
+	}
+
+	body:has([value="mono"]:checked) {
+		--paper: #14251f;
+		--ink: #edf6ee;
+		--accent: #a5d7b2;
+		--type: "Geist Mono", ui-monospace, monospace;
+		--heading-size: clamp(2.2rem, 6.7vw, 5.65rem);
+		--tracking: -.065em;
+	}
+
+	body:has([value="pixel"]:checked) {
+		--paper: #25216c;
+		--ink: #fff6df;
+		--accent: #ffc47d;
+		--type: "Geist Pixel", ui-monospace, monospace;
+		--heading-size: clamp(2.15rem, 6.7vw, 5.65rem);
+		--heading-weight: 500;
+		--role-weight: 500;
+		--tracking: -.025em;
 	}
 
 	main {
-		width: min(58rem, calc(100% - 3rem));
+		width: var(--content-width);
 		margin-inline: auto;
-		padding-block: 3rem;
+		padding-block: calc(4.5rem + var(--controls-inset));
 	}
 
 	h1 {
 		margin: 0;
-		font-size: clamp(2.6rem, 7.7vw, 6.75rem);
-		font-weight: 680;
-		letter-spacing: -.07em;
+		font-size: var(--heading-size);
+		font-weight: var(--heading-weight);
+		letter-spacing: var(--tracking);
 		line-height: 1.02;
 	}
 
 	p {
 		margin: .85rem 0 0;
-		color: #cbc4ff;
+		color: var(--accent);
 		font-size: clamp(1.15rem, 2.25vw, 1.6rem);
-		font-weight: 450;
+		font-weight: var(--role-weight);
 		line-height: 1.4;
 	}
+
+	.theme-switcher {
+		position: absolute;
+		inset-inline: 0;
+		bottom: var(--controls-inset);
+		width: var(--content-width);
+		margin-inline: auto;
+		display: flex;
+		font: 500 .8rem Geist, system-ui, sans-serif;
+	}
+
+	.theme-switcher label {
+		position: relative;
+		cursor: pointer;
+	}
+
+	.theme-switcher input {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		margin: 0;
+		opacity: 0;
+		cursor: inherit;
+	}
+
+	.theme-switcher span {
+		display: grid;
+		min-height: 44px;
+		padding-inline: .85rem;
+		place-items: center;
+		border-bottom: 1px solid transparent;
+	}
+
+	.theme-switcher input:checked + span {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+
+	.theme-switcher label:hover span { color: var(--accent); }
+	.theme-switcher input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: -2px; }
 </style>
