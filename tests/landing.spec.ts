@@ -49,7 +49,7 @@ test('follows the system colour scheme', async ({ page }) => {
 	await page.emulateMedia({ colorScheme: 'light' });
 	await page.goto('/');
 	const paper = page.getByRole('main');
-	await expect(paper).toHaveCSS('background-color', 'rgb(251, 249, 239)');
+	await expect(paper).toHaveCSS('background-color', 'rgb(255, 255, 255)');
 	await page.emulateMedia({ colorScheme: 'dark' });
 	await expect(paper).toHaveCSS('background-color', 'rgb(36, 38, 34)');
 });
@@ -57,6 +57,7 @@ test('follows the system colour scheme', async ({ page }) => {
 test('expands About and the CV with native keyboard controls', async ({ page }) => {
 	await page.goto('/');
 	const about = page.getByText('About', { exact: true });
+	await expect(page.locator('details.profile-section')).toHaveCount(2);
 	const blurb = page.getByText(/I build data and AI products/);
 	await expect(blurb).toBeHidden();
 	await about.press('Enter');
