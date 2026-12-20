@@ -1,22 +1,9 @@
 ---
-// [logo file, name, brand colour]
+// [logo file, name]
 const stack = [
-	['databricks', 'Databricks', '#ff3621'],
-	['sql', 'SQL', '#4479a1'],
-	['python', 'Python', '#3776ab'],
-	['r', 'R', '#276dc3'],
-	['apachekafka', 'Kafka', '#8f86a3'],
-	['apacheairflow', 'Airflow', '#017cee'],
-	['terraform', 'Terraform', '#844fba'],
-	['snowflake', 'Snowflake', '#29b5e8'],
-	['dbt', 'dbt', '#ff694b'],
-] as const;
-
-const themes = [
-	{ id: 'sans', label: 'Sans' },
-	{ id: 'serif', label: 'Serif' },
-	{ id: 'mono', label: 'Mono' },
-	{ id: 'pixel', label: 'Pixel' },
+	['databricks', 'Databricks'], ['sql', 'SQL'], ['python', 'Python'],
+	['r', 'R'], ['apachekafka', 'Kafka'], ['apacheairflow', 'Airflow'],
+	['terraform', 'Terraform'], ['snowflake', 'Snowflake'], ['dbt', 'dbt'],
 ];
 ---
 
@@ -30,96 +17,18 @@ const themes = [
 		<title>Frankie Seabrook</title>
 	</head>
 	<body>
-		<div class="liquid" aria-hidden="true"><i></i><i></i><i></i></div>
-		<div class="backdrop" aria-hidden="true">
-			{stack.map(([file], index) => <span class:list={{ on: index === 0 }} style={`--logo: url("/logos/${file}.svg")`}></span>)}
-		</div>
-		<header class="site-header">
-			<label class="pause"><input type="checkbox" />Pause motion</label>
-			<div class="theme-switcher" role="group" aria-label="Theme">
-				{themes.map(({ id, label }, index) => (
-					<label title={`${label} (${index + 1})`}>
-						<input type="radio" name="theme" value={id} aria-label={label} checked={id === 'sans'} />
-						<span class="theme-tile" aria-hidden="true">
-							<span class:list={['theme-icon', id]}></span>
-						</span>
-					</label>
-				))}
-			</div>
-		</header>
 		<main>
-			<h1><span>Frankie</span> <span>Seabrook</span></h1>
+			<h1>Frankie Seabrook</h1>
+			<svg class="scribble" viewBox="0 0 300 20" aria-hidden="true">
+				<path d="M4 13C60 6 130 5 196 8s84 2 100-3M40 17c60-5 130-6 200-3" />
+			</svg>
 			<p class="role">Data &amp; AI Engineering Manager</p>
-
-			<fieldset class="tools">
-				<legend>Tech stack</legend>
-				{stack.map(([file, name, colour], index) => (
-					<label>
-						<input type="radio" name="tool" value={name} checked={index === 0} data-colour={colour} />
-						<span class="tool"><span class="logo" style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span><span class="name">{name}</span></span>
-					</label>
+			<ul aria-label="Tech stack">
+				{stack.map(([file, name]) => (
+					<li><span style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span>{name}</li>
 				))}
-			</fieldset>
+			</ul>
 		</main>
-
-		<script>
-			const tools = [...document.querySelectorAll<HTMLInputElement>('input[name="tool"]')];
-			const logos = [...document.querySelectorAll('.backdrop span')];
-			const themes = [...document.querySelectorAll<HTMLInputElement>('input[name="theme"]')];
-			const orbs = [...document.querySelectorAll<HTMLElement>('.tools label')];
-			const pause = document.querySelector<HTMLInputElement>('.pause input')!;
-			const still = matchMedia('(prefers-reduced-motion: reduce)');
-			let current = 0;
-			let timer = 0;
-
-			function show(index: number) {
-				current = (index + tools.length) % tools.length;
-				tools[current].checked = true;
-				logos.forEach((logo, i) => logo.classList.toggle('on', i === current));
-				document.body.style.setProperty('--tool', tools[current].dataset.colour!);
-				// Every change restarts the wait before the next automatic one.
-				clearTimeout(timer);
-				timer = window.setTimeout(advance, 3000);
-			}
-
-			// Hold still while paused, or while someone is on a tool with the keyboard.
-			function advance() {
-				const held = pause.checked || document.querySelector('.tools :focus-visible');
-				show(held ? current : current + 1);
-			}
-
-			tools.forEach((tool, index) => tool.addEventListener('change', () => show(index)));
-			show(0);
-
-			addEventListener('keydown', (event) => {
-				if (event.metaKey || event.ctrlKey || event.altKey) return;
-				const theme = themes[Number(event.key) - 1];
-				if (theme) theme.click();
-				const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
-				// The theme radios keep their own arrow keys.
-				if (!step || (event.target as Element).closest('.theme-switcher')) return;
-				event.preventDefault();
-				const focused = tools.includes(document.activeElement as HTMLInputElement);
-				show(current + step);
-				if (focused) tools[current].focus();
-			});
-
-			// Liquid light follows the pointer; nearby logos lean towards it.
-			addEventListener('pointermove', ({ clientX, clientY }) => {
-				if (still.matches || pause.checked) return;
-				document.body.style.setProperty('--x', `${clientX}px`);
-				document.body.style.setProperty('--y', `${clientY}px`);
-				for (const orb of orbs) {
-					const box = orb.getBoundingClientRect();
-					const dx = clientX - box.x - box.width / 2;
-					const dy = clientY - box.y - box.height / 2;
-					const pull = Math.max(0, 1 - Math.hypot(dx, dy) / 160);
-					orb.style.setProperty('--dx', `${dx * pull * .25}px`);
-					orb.style.setProperty('--dy', `${dy * pull * .25}px`);
-					orb.style.setProperty('--pull', `${pull}`);
-				}
-			});
-		</script>
 	</body>
 </html>
 
@@ -132,23 +41,9 @@ const themes = [
 	}
 
 	@font-face {
-		font-family: "Geist Serif";
-		src: url("/fonts/geist-serif.woff2") format("woff2");
-		font-weight: 400;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: "Geist Mono";
-		src: url("/fonts/geist-mono.woff2") format("woff2");
-		font-weight: 100 900;
-		font-display: swap;
-	}
-
-	@font-face {
-		font-family: "Geist Pixel";
-		src: url("/fonts/geist-pixel.woff2") format("woff2");
-		font-weight: 500;
+		font-family: Caveat;
+		src: url("/fonts/caveat.woff2") format("woff2");
+		font-weight: 700;
 		font-display: swap;
 	}
 
@@ -156,16 +51,9 @@ const themes = [
 		--paper: #161a2c;
 		--ink: #f5f3ff;
 		--accent: #cbc4ff;
-		--tool: #ff3621;
-		--type: Geist, system-ui, sans-serif;
-		--heading-size: clamp(3.75rem, 8.1vw, 7.35rem);
-		--heading-weight: 680;
-		--role-weight: 450;
-		--tracking: -.048em;
-		--content-width: min(72rem, calc(100% - clamp(2rem, 8vw, 8rem)));
 		--grid: color-mix(in srgb, var(--ink) 5%, transparent);
 		display: grid;
-		grid-template-rows: auto 1fr;
+		place-items: center;
 		min-height: 100vh;
 		min-height: 100svh;
 		margin: 0;
@@ -174,223 +62,22 @@ const themes = [
 			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
 		background-size: 28px 28px;
 		color: var(--ink);
-		font-family: var(--type);
+		font-family: Geist, system-ui, sans-serif;
 	}
 
-	body:has([value="serif"]:checked) {
-		--paper: #f3efe4;
-		--ink: #29253a;
-		--accent: #614966;
-		--type: "Geist Serif", Georgia, serif;
-		--heading-weight: 400;
-		--role-weight: 400;
-		--tracking: -.045em;
-	}
+	main { width: min(46rem, calc(100% - 2rem)); padding-block: 3rem; text-align: center; }
+	h1, .role { font-family: Caveat, cursive; font-weight: 700; rotate: -2deg; }
+	h1 { margin: 0; font-size: clamp(4rem, 13vw, 8.5rem); line-height: .95; }
+	.scribble { width: min(26rem, 80%); fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; rotate: -2deg; }
+	.role { margin: .5rem 0 0; color: var(--accent); font-size: clamp(1.75rem, 4.5vw, 2.5rem); line-height: 1.1; }
 
-	body:has([value="mono"]:checked) {
-		--paper: #14251f;
-		--ink: #edf6ee;
-		--accent: #a5d7b2;
-		--type: "Geist Mono", ui-monospace, monospace;
-		--heading-size: clamp(3rem, 7.1vw, 6rem);
-		--tracking: -.065em;
-	}
-
-	body:has([value="pixel"]:checked) {
-		--paper: #25216c;
-		--ink: #fff6df;
-		--accent: #ffc47d;
-		--type: "Geist Pixel", ui-monospace, monospace;
-		--heading-size: clamp(3rem, 7.1vw, 6rem);
-		--heading-weight: 500;
-		--role-weight: 500;
-		--tracking: -.025em;
-	}
-
-	.liquid { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
-	.liquid i {
-		position: absolute;
-		width: 34rem;
-		aspect-ratio: 1;
-		border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
-		background: var(--tool);
-		filter: blur(70px);
-		opacity: .42;
-		transition: background .8s, translate 1.4s cubic-bezier(.2, .8, .2, 1);
-		animation: morph 16s ease-in-out infinite alternate;
-	}
-	.liquid i:nth-child(1) { left: -10rem; top: -8rem; }
-	.liquid i:nth-child(2) { right: -12rem; bottom: -10rem; background: var(--accent); animation-delay: -7s; }
-	.liquid i:nth-child(3) { left: -12rem; top: -12rem; width: 24rem; translate: var(--x, 70vw) var(--y, 40vh); }
-	@keyframes morph {
-		to { border-radius: 63% 37% 41% 59% / 56% 62% 38% 44%; rotate: 70deg; scale: 1.15; }
-	}
-
-	.site-header { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: .75rem; padding: 1rem clamp(1rem, 4vw, 3rem) 0; }
-	.pause { display: flex; align-items: center; gap: .5rem; min-height: 44px; font: .85rem Geist, system-ui, sans-serif; cursor: pointer; }
-	body:has(.pause input:checked) * { animation-play-state: paused; }
-
-	/* One large logo at a time, sitting in the colour behind everything. */
-	.backdrop { position: fixed; inset: 0; z-index: -1; display: grid; place-items: center; pointer-events: none; perspective: 60rem; }
-	.backdrop span {
-		grid-area: 1 / 1;
-		width: min(88vw, 76svh);
-		aspect-ratio: 1;
-		background: color-mix(in srgb, var(--tool) 65%, var(--ink));
-		mask: var(--logo) center / contain no-repeat;
-		opacity: 0;
-		rotate: y -90deg;
-		transition: opacity .6s, rotate .9s cubic-bezier(.2, .8, .2, 1);
-	}
-	.backdrop .on { opacity: .17; rotate: y 0deg; }
-
-	main { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 3rem 1rem 1.5rem; text-align: center; }
-	h1 span { display: inline-block; }
-	h1 { margin: auto 0 0; font-size: var(--heading-size); font-weight: var(--heading-weight); letter-spacing: var(--tracking); line-height: 1; }
-	.role { margin: 1rem 0 0; color: var(--accent); font-size: clamp(1.15rem, 2.25vw, 1.6rem); font-weight: var(--role-weight); }
-
-	.tools { display: flex; justify-content: center; gap: clamp(.25rem, 2vw, 1.75rem); min-width: 0; margin: auto 0 0; padding: 3rem 0 0; border: 0; }
-	legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-	.tools label { position: relative; width: 4.75rem; }
-	.tools input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-	.tool {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		gap: .75rem;
-		padding-block: .5rem;
-		border-radius: .75rem;
-		font: 500 .75rem Geist, system-ui, sans-serif;
-		translate: var(--dx, 0) var(--dy, 0);
-		scale: calc(1 + var(--pull, 0) * .25);
-		transition: translate .5s cubic-bezier(.2, 1.4, .4, 1), scale .4s;
-	}
-	.tools .logo { width: 3rem; height: 3rem; background: currentColor; mask: var(--logo) center / contain no-repeat; opacity: .55; transition: opacity .3s, scale .4s; }
-	.tools .name { opacity: 0; transition: opacity .3s; }
-	.tools input:hover + .tool > * { opacity: 1; }
-	.tools input:checked + .tool > * { opacity: 1; }
-	.tools input:checked + .tool .logo { scale: 1.25; }
-	.tools input:focus-visible + .tool { outline: 2px solid var(--accent); }
-
-	.theme-switcher {
-		display: flex;
-		align-items: center;
-		gap: .25rem;
-	}
-
-	@media (max-width: 820px) {
-		.tools { display: grid; grid-template-columns: repeat(5, minmax(0, 4.25rem)); width: 100%; }
-		.tools label { width: auto; }
-		.tools .logo { width: 2.5rem; height: 2.5rem; }
-		.liquid i { width: 22rem; }
-	}
-
-	/* Logos still take turns, but nothing spins, drifts or leans. */
-	@media (prefers-reduced-motion: reduce) {
-		.liquid i, .tool { animation: none; transition: none; }
-		.backdrop span { rotate: none; transition: opacity .6s; }
-		.backdrop .on { rotate: none; }
-	}
-
-	.theme-switcher label {
-		position: relative;
-		cursor: pointer;
-	}
-
-	.theme-switcher input {
-		position: absolute;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		margin: 0;
-		opacity: 0;
-		cursor: inherit;
-	}
-
-	.theme-tile {
-		pointer-events: none;
-		display: grid;
-		width: 44px;
-		height: 44px;
-		box-sizing: border-box;
-		place-items: center;
-		border: 1px solid transparent;
-		border-radius: 8px;
-	}
-
-	.theme-switcher input:checked + .theme-tile {
-		background: color-mix(in srgb, var(--accent) 16%, var(--paper));
-		color: var(--accent);
-	}
-
-	.theme-switcher label:hover .theme-tile { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-	.theme-switcher input:focus-visible + .theme-tile { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-	.theme-icon {
-		position: relative;
-		display: block;
-		width: 20px;
-		height: 20px;
-	}
-
-	.theme-icon::before, .theme-icon::after {
-		position: absolute;
-		box-sizing: border-box;
-	}
-
-	.theme-icon.sans {
-		background:
-			linear-gradient(currentColor, currentColor) 2px 16px / 4px 3px no-repeat,
-			linear-gradient(currentColor, currentColor) 8px 10px / 4px 9px no-repeat,
-			linear-gradient(currentColor, currentColor) 14px 3px / 4px 16px no-repeat;
-	}
-
-	.theme-icon.serif::before, .theme-icon.serif::after {
-		content: "";
-		top: 4px;
-		width: 10px;
-		height: 13px;
-		border: 1.5px solid;
-	}
-
-	.theme-icon.serif::before { left: 0; border-right: 0; border-radius: 2px 4px 0 2px; transform: skewY(10deg); }
-	.theme-icon.serif::after { right: 0; border-radius: 4px 2px 2px 0; transform: skewY(-10deg); }
-
-	.theme-icon.mono::before {
-		content: "";
-		top: 5px;
-		left: 2px;
-		width: 8px;
-		height: 8px;
-		border: solid;
-		border-width: 1.5px 1.5px 0 0;
-		transform: rotate(45deg);
-	}
-
-	.theme-icon.mono::after {
-		content: "";
-		right: 1px;
-		bottom: 5px;
-		width: 7px;
-		border-bottom: 1.5px solid;
-	}
-
-	.theme-icon.pixel::before {
-		content: "";
-		top: 2px;
-		left: 2px;
-		width: 5px;
-		height: 5px;
-		background: currentColor;
-		box-shadow: 6px 0, 12px 6px, 0 12px, 6px 12px;
-	}
+	ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem .5rem; margin: 3.5rem 0 0; padding: 0; list-style: none; font-size: .75rem; }
+	li { width: 4.5rem; rotate: -3deg; }
+	li:nth-child(even) { rotate: 4deg; translate: 0 .5rem; }
+	li:nth-child(3n) { rotate: 1deg; translate: 0 -.25rem; }
+	li span { display: block; height: 1.75rem; margin-bottom: .5rem; background: currentColor; mask: var(--logo) center / contain no-repeat; }
 
 	@media (forced-colors: active) {
-		.liquid { display: none; }
-		.tools .logo { background: CanvasText; forced-color-adjust: none; }
-		.tools input:checked + .tool { outline: 3px solid Highlight; }
-		.backdrop { display: none; }
-		.theme-icon { color: ButtonText; forced-color-adjust: none; }
-		.theme-switcher input:checked + .theme-tile { border-color: Highlight; }
+		li span { background: CanvasText; forced-color-adjust: none; }
 	}
 </style>
