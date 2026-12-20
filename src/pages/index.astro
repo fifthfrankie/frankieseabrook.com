@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import Shell from '../layouts/Shell.astro';
 import { stack } from '../data';
-import Cv from '../components/Cv.astro';
+import Panels from '../components/Panels.astro';
 
 // Inlined so the outline can be traced on hover. These are the repo's own files.
 const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').replace(/<title>.*?<\/title>/, '');
@@ -70,7 +70,8 @@ const session = [
 						<p class="role">Data &amp; AI Engineering Manager</p>
 						<p class="slug" data-decode>&gt;&gt; ingest-transform-analyse</p>
 						<div class="open">
-							<button type="button" data-open aria-haspopup="dialog">View my CV</button>
+							<button type="button" data-open="about" aria-haspopup="dialog">About</button>
+							<button type="button" data-open="cv" aria-haspopup="dialog">View my CV</button>
 						</div>
 					</div>
 					<div id="terminal">
@@ -90,5 +91,5 @@ const session = [
 					))}
 				</ul>
 			</section>
-			<Cv />
+			<Panels />
 </Shell>

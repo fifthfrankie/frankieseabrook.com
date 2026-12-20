@@ -11,5 +11,5 @@ export const stack = [
 	['dbt', 'dbt'],
 	['powerbi', 'Power BI'],
 	['qlik', 'Qlik'],
-	['sas', 'SAS'],
+	['sas', 'SAS Viya'],
 ];

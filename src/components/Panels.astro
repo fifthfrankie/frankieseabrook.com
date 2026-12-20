@@ -1,5 +1,5 @@
 ---
-// The CV, in a pop-up over the home page. From the LinkedIn profile and previous CV.
+// Pop-ups over the home page. The CV comes from the LinkedIn profile and previous CV.
 const jobs = [
 	{
 		title: 'Senior Business Intelligence Consultant', company: 'Nationwide Building Society', dates: 'Mar 2025 – present',
@@ -57,6 +57,25 @@ const jobs = [
 ];
 ---
 
+<dialog class="panel" id="about" aria-labelledby="about-title">
+	<header><h2 id="about-title">About</h2><form method="dialog"><button>Close</button></form></header>
+	<div class="blurb">
+		<p>I build data and AI products, mostly on Databricks. Outside of that, it's football and music.</p>
+		<h3>Data</h3>
+		<p>I like making trusted numbers easy to ask questions of.</p>
+		<h3>Football</h3>
+		<p>I love the game, and the arguments that a good stat can almost settle.</p>
+		<h3>Music</h3>
+		<p>I studied popular music production, so I listen for how the parts fit together.</p>
+		<h3>Joining them up</h3>
+		<p>All three come down to patterns and timing. A pipeline, a passing move and a song work when every part arrives on cue.</p>
+		<p class="links">
+			<a href="https://github.com/fifthfrankie" target="_blank" rel="noopener">GitHub</a>
+			<a href="https://www.linkedin.com/in/frankieseabrook/" target="_blank" rel="noopener">LinkedIn</a>
+		</p>
+	</div>
+</dialog>
+
 <dialog class="panel" id="cv" aria-labelledby="cv-title">
 	<header><h2 id="cv-title">Curriculum vitae</h2><form method="dialog"><button>Close</button></form></header>
 	{jobs.map((job, i) => (
@@ -70,13 +89,16 @@ const jobs = [
 </dialog>
 
 <script>
-	const panel = document.querySelector<HTMLDialogElement>('#cv')!;
-	document.querySelector('[data-open]')!.addEventListener('click', () => panel.showModal());
-	panel.addEventListener('click', (event) => event.target === panel && panel.close());
+	for (const button of document.querySelectorAll<HTMLButtonElement>('[data-open]')) {
+		button.addEventListener('click', () => (document.getElementById(button.dataset.open!) as HTMLDialogElement).showModal());
+	}
+	for (const panel of document.querySelectorAll<HTMLDialogElement>('.panel')) {
+		panel.addEventListener('click', (event) => event.target === panel && panel.close());
+	}
 </script>
 
 <style is:global>
-	.open { display: flex; margin-top: 1rem; }
+	.open { display: flex; gap: .5rem; margin-top: 1rem; }
 	.open button, .panel header button { min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); background: none; font: .8rem "Geist Mono", ui-monospace, monospace; cursor: pointer; }
 	.open button:hover, .panel header button:hover { border-color: var(--accent); }
 
@@ -93,6 +115,12 @@ const jobs = [
 	.panel details ul { display: grid; gap: .35rem; margin: 0 0 .5rem; padding-left: 1.1rem; list-style: disc; font-size: .9rem; }
 	.panel details p { margin: 0 0 .9rem; color: var(--accent); font: .8rem "Geist Mono", ui-monospace, monospace; }
 	.panel .study { padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+
+	.blurb h3 { margin: 1rem 0 .15rem; color: var(--accent); font-size: .95rem; }
+	.blurb p { line-height: 1.6; }
+	.blurb .links { display: flex; gap: .5rem; margin-top: 1rem; }
+	.links a { display: flex; align-items: center; min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); font: .8rem "Geist Mono", ui-monospace, monospace; }
+	.links a:hover { border-color: var(--accent); }
 
 	@media (max-width: 760px) {
 		.open { margin-top: .5rem; }
