@@ -8,10 +8,10 @@ const stack = [
 
 // The path data takes through a platform, and the tools used at each step.
 const stages = [
-	{ id: 'ingest', title: 'Ingest', text: 'Bring data in, on a schedule or as it happens.', tools: ['Kafka', 'Airflow'] },
-	{ id: 'transform', title: 'Transform', text: 'Store it, clean it and model it, with tests.', tools: ['Databricks', 'Snowflake', 'dbt', 'SQL'] },
-	{ id: 'analyse', title: 'Analyse', text: 'Turn it into answers and models.', tools: ['Python', 'R'] },
-	{ id: 'infrastructure', title: 'Infrastructure', text: 'Define all of it as code, so it can be rebuilt.', tools: ['Terraform'] },
+	{ id: 'ingest', tag: 'batch + stream', note: 'Airflow runs the scheduled loads. Kafka carries events as they arrive.', title: 'Ingest', text: 'Bring data in, on a schedule or as it happens.', tools: ['Kafka', 'Airflow'] },
+	{ id: 'transform', tag: 'tested', note: 'Models live in version control and are tested before anyone reads them.', title: 'Transform', text: 'Store it, clean it and model it, with tests.', tools: ['Databricks', 'Snowflake', 'dbt', 'SQL'] },
+	{ id: 'analyse', tag: 'notebooks', note: 'Python and R read the modelled tables, not the raw ones.', title: 'Analyse', text: 'Turn it into answers and models.', tools: ['Python', 'R'] },
+	{ id: 'infrastructure', tag: 'as code', note: 'Environments are reviewed like any other change.', title: 'Infrastructure', text: 'Define all of it as code, so it can be rebuilt.', tools: ['Terraform'] },
 ];
 const logo = (name: string) => `--logo: url("/logos/${stack.find((tool) => tool[1] === name)![0]}.svg")`;
 
@@ -26,6 +26,13 @@ SELECT date_trunc('month', created_at) AS month,
        SUM(amount) AS revenue
 FROM {{ ref('stg_orders') }}  -- test rows removed once
 GROUP BY 1`;
+
+// Figures describe the SQL example above them, not a real project.
+const changes = [
+	['Copy the SQL into each report', 'Reference one model'],
+	['Filter test rows in every query', 'Filter once, in staging'],
+	['Check totals by eye', 'Run tests on every build'],
+];
 
 const session = [
 	['whoami', 'Frankie Seabrook'],
@@ -62,6 +69,7 @@ const commands = [
 					<path pathLength="1" d="M4 13C60 6 130 5 196 8s84 2 100-3M40 17c60-5 130-6 200-3" />
 				</svg>
 				<p class="role">Data &amp; AI Engineering Manager</p>
+				<p class="slug" data-decode>ingest-transform-analyse</p>
 				<ul aria-label="Tech stack">
 					{stack.map(([file, name]) => (
 						<li class="magnet"><span style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span>{name}</li>
@@ -69,23 +77,31 @@ const commands = [
 				</ul>
 			</section>
 
-			<section id="pipeline" aria-labelledby="pipeline-title">
-				<h2 id="pipeline-title">How data moves</h2>
-				<svg class="flow" viewBox="0 0 600 60" aria-hidden="true">
-					<path pathLength="1" d="M20 30C110 -5 190 65 300 30S490 -5 580 30" />
-					<circle cx="20" cy="30" r="5" /><circle cx="300" cy="30" r="5" /><circle cx="580" cy="30" r="5" />
-				</svg>
-				<div class="bento">
+			<section id="pipeline" class="split" aria-labelledby="pipeline-title">
+				<div class="thesis">
+					<h2 id="pipeline-title">How data moves</h2>
+					<p>A good platform makes the right number the easiest one to get.</p>
+					<svg class="flow" viewBox="0 0 600 60" aria-hidden="true">
+						<path pathLength="1" d="M20 30C110 -5 190 65 300 30S490 -5 580 30" />
+						<circle cx="20" cy="30" r="5" /><circle cx="300" cy="30" r="5" /><circle cx="580" cy="30" r="5" />
+					</svg>
+				</div>
+				<ol class="rows">
 					{stages.map((stage) => (
-						<article class="card" id={stage.id}>
-							<h3>{stage.title}</h3>
+						<li class="row" id={stage.id}>
+							<div class="title">
+								<h3>{stage.title}<sup tabindex="0" aria-describedby={`${stage.id}-note`}>[{stage.tag}]</sup></h3>
+								<span class="rule" aria-hidden="true"></span>
+								<span class="metric">{stage.tools.length} {stage.tools.length === 1 ? 'tool' : 'tools'}</span>
+							</div>
+							<span class="note" role="tooltip" id={`${stage.id}-note`}>{stage.note}</span>
 							<p>{stage.text}</p>
 							<div class="chips">
 								{stage.tools.map((tool) => <span><i style={logo(tool)} aria-hidden="true"></i>{tool}</span>)}
 							</div>
-						</article>
+						</li>
 					))}
-				</div>
+				</ol>
 			</section>
 
 			<section id="compare" aria-labelledby="compare-title">
@@ -95,6 +111,12 @@ const commands = [
 					<figure class="card"><figcaption>Copy and paste</figcaption><pre tabindex="0"><code>{before}</code></pre></figure>
 					<figure class="card"><figcaption>One tested model</figcaption><pre tabindex="0"><code>{after}</code></pre></figure>
 				</div>
+				<ul class="changes" aria-label="What the example replaces">
+					{changes.map(([old, replacement]) => (
+						<li><del>{old}</del><ins>{replacement}</ins></li>
+					))}
+				</ul>
+				<p class="delta">Places to edit the revenue rule: <del>6</del> → <ins>1</ins> <span>↓ 5</span></p>
 			</section>
 
 			<section id="terminal" aria-label="Terminal">
@@ -199,25 +221,30 @@ const commands = [
 				});
 			}
 
-			// Scramble the name into place, on load and on hover.
-			const heading = document.querySelector('h1')!;
-			const words = [...heading.querySelectorAll('span')].map((span) => ({ span, text: span.textContent! }));
-			let scrambling = 0;
-			function scramble() {
-				if (still.matches || scrambling) return;
-				let settled = 0;
-				scrambling = window.setInterval(() => {
-					settled += .5;
-					for (const { span, text } of words) {
-						span.textContent = [...text].map((letter, i) => (
-							i < settled ? letter : '01<>/{}[]#$%&'[Math.floor(Math.random() * 14)]
-						)).join('');
-					}
-					if (settled >= 8) scrambling = clearInterval(scrambling) ?? 0;
-				}, 40);
+			// Resolve text from code-like glyphs into plain words, on load and on hover.
+			function decoder(trigger: Element, targets: Element[]) {
+				const words = targets.map((target) => ({ target, text: target.textContent! }));
+				const length = Math.max(...words.map(({ text }) => text.length));
+				let timer = 0;
+				function run() {
+					if (still.matches || timer) return;
+					let settled = 0;
+					timer = window.setInterval(() => {
+						settled += length / 16;
+						for (const { target, text } of words) {
+							target.textContent = [...text].map((letter, i) => (
+								i < settled ? letter : '0123456789abcdef<>/{}'[Math.floor(Math.random() * 21)]
+							)).join('');
+						}
+						if (settled >= length) timer = clearInterval(timer) ?? 0;
+					}, 40);
+				}
+				trigger.addEventListener('pointerenter', run);
+				run();
 			}
-			heading.addEventListener('pointerenter', scramble);
-			scramble();
+			const heading = document.querySelector('h1')!;
+			decoder(heading, [...heading.querySelectorAll('span')]);
+			for (const slug of document.querySelectorAll('[data-decode]')) decoder(slug, [slug]);
 
 			new IntersectionObserver(([entry], observer) => {
 				if (!entry.isIntersecting) return;
@@ -347,11 +374,11 @@ const commands = [
 	.scribble { width: min(26rem, 80%); fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linecap: round; rotate: -2deg; }
 	.role { margin: .5rem 0 0; color: var(--accent); font-size: clamp(1rem, 2.4vw, 1.4rem); font-weight: 400; line-height: 1.4; }
 
-	ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem .5rem; margin: 3.5rem 0 0; padding: 0; list-style: none; font-size: .75rem; }
-	li { width: 4.5rem; rotate: -3deg; }
-	li:nth-child(even) { rotate: 4deg; translate: 0 .5rem; }
-	li:nth-child(3n) { rotate: 1deg; translate: 0 -.25rem; }
-	li span { display: block; height: 1.75rem; margin-bottom: .5rem; background: currentColor; mask: var(--logo) center / contain no-repeat; }
+	.hero ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem .5rem; margin: 3.5rem 0 0; padding: 0; list-style: none; font-size: .75rem; }
+	.hero li { width: 4.5rem; rotate: -3deg; }
+	.hero li:nth-child(even) { rotate: 4deg; translate: 0 .5rem; }
+	.hero li:nth-child(3n) { rotate: 1deg; translate: 0 -.25rem; }
+	.hero li span { display: block; height: 1.75rem; margin-bottom: .5rem; background: currentColor; mask: var(--logo) center / contain no-repeat; }
 
 	.scribble path { stroke-dasharray: 1; animation: draw 1.2s .5s ease-out backwards; }
 	@keyframes draw { from { stroke-dashoffset: 1; } }
@@ -373,10 +400,7 @@ const commands = [
 			color-mix(in srgb, var(--paper) 82%, transparent);
 		text-align: left;
 	}
-	.bento { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: .75rem; margin-top: .75rem; }
-	.bento .card:last-child { grid-column: 1 / -1; }
 	h3 { margin: 0; font-size: 1.15rem; }
-	.card p { margin: .5rem 0 1rem; line-height: 1.5; }
 	.chips { display: flex; flex-wrap: wrap; gap: .75rem 1rem; font-size: .75rem; }
 	.chips span { display: flex; align-items: center; gap: .4rem; }
 	.chips i { width: 1rem; height: 1rem; background: var(--accent); mask: var(--logo) center / contain no-repeat; }
@@ -423,8 +447,62 @@ const commands = [
 	.results button:hover, .results button:focus-visible { background: color-mix(in srgb, var(--accent) 20%, transparent); }
 	:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+	h2, h3, .metric, .delta { font-variant-numeric: tabular-nums; }
+	.slug { margin: .75rem 0 0; font: .8rem "Geist Mono", monospace; opacity: .7; }
+
+	/* Slate sheen across the name, once. */
+	h1 span {
+		padding-inline: .04em;
+		background: linear-gradient(100deg, var(--ink) 40%, #9aa6c8 50%, var(--ink) 60%) 100% 0 / 300% 100%;
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+		animation: sheen 4s .6s ease-in-out backwards;
+	}
+	@keyframes sheen { from { background-position: 0 0; } }
+
+	/* Weight follows the scroll: the name tightens as it leaves, headings relax as they arrive. */
+	@supports (animation-timeline: view()) {
+		h1 { animation: tighten linear both; animation-timeline: scroll(); animation-range: 0 60svh; }
+		h2 { animation: relax linear both, wipe linear both; animation-timeline: view(); animation-range: entry 0% cover 40%, entry 0% entry 200%; }
+	}
+	@keyframes tighten { to { font-weight: 850; letter-spacing: -.09em; } }
+	@keyframes relax { from { font-weight: 850; letter-spacing: -.06em; } to { font-weight: 550; } }
+	@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+	/* The thesis stays put while the stages move past it. */
+	.split { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3rem; text-align: left; }
+	.thesis { position: sticky; top: 5rem; align-self: start; }
+	.thesis p { line-height: 1.5; }
+	.rows { margin: 0; padding: 0; list-style: none; }
+	.row { position: relative; padding: 3rem 0; border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
+	.row p { margin: .75rem 0 1rem; line-height: 1.5; }
+	.title { display: flex; align-items: baseline; gap: .75rem; }
+	h3 { transition: font-weight .3s; font-weight: 550; }
+	.row:hover h3, .row:focus-within h3 { font-weight: 800; }
+	.metric { font: .75rem "Geist Mono", monospace; color: var(--accent); }
+	/* Alignment guide from the title to its figure. */
+	.rule { flex: 1; height: 1px; background: var(--accent); scale: 0 1; transform-origin: left; transition: scale .35s; }
+	.row:hover .rule, .row:focus-within .rule { scale: 1 1; }
+
+	sup { margin-left: .35rem; font: 400 .7rem "Geist Mono", monospace; color: var(--accent); cursor: help; }
+	sup, .results button, .open { transition: letter-spacing .25s, background-color .2s; }
+	sup:hover, sup:focus-visible, .results button:hover, .results button:focus-visible, .open:hover, .open:focus-visible { letter-spacing: .04em; }
+	/* Sits over the text below, so nothing shifts. */
+	.note { position: absolute; z-index: 1; top: 5rem; left: 0; max-width: 100%; box-sizing: border-box; padding: .75rem 1rem; border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); border-radius: .5rem; background: var(--paper); font: .75rem/1.6 "Geist Mono", monospace; visibility: hidden; clip-path: inset(0 100% 0 0); transition: clip-path .3s, visibility .3s; }
+	.title:has(sup:hover, sup:focus) + .note { visibility: visible; clip-path: inset(0 0 0 0); }
+
+	.changes { display: grid; gap: .5rem; margin: 1.5rem 0 0; padding: 0; list-style: none; font: .8rem/1.6 "Geist Mono", monospace; rotate: none; }
+	.changes li { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: auto; rotate: none; translate: none; text-align: left; }
+	del { text-decoration-thickness: 1px; opacity: .65; }
+	ins { text-decoration: none; color: var(--accent); }
+	.delta { font: .8rem "Geist Mono", monospace; text-align: left; }
+	.delta span { margin-left: .5rem; padding: .1rem .4rem; border: 1px solid var(--accent); border-radius: .25rem; }
+
 	@media (max-width: 700px) {
-		.bento, .compare { grid-template-columns: minmax(0, 1fr); }
+		.split { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+		.thesis { position: static; }
+		.compare { grid-template-columns: minmax(0, 1fr); }
 	}
 
 	@media (prefers-reduced-motion: reduce) {
@@ -432,7 +510,8 @@ const commands = [
 	}
 
 	@media (forced-colors: active) {
+		h1 span { color: CanvasText; background: none; }
 		.chips i { background: CanvasText; forced-color-adjust: none; }
-		li span { background: CanvasText; forced-color-adjust: none; }
+		.hero li span { background: CanvasText; forced-color-adjust: none; }
 	}
 </style>

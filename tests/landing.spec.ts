@@ -75,3 +75,14 @@ test('does not scroll sideways on a phone', async ({ page }) => {
 	await page.mouse.wheel(2000, 0);
 	expect(await page.evaluate(() => [document.documentElement.scrollWidth, scrollX])).toEqual([320, 0]);
 });
+
+test('the thesis stays pinned and a tag reveals its note', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('#analyse').scrollIntoViewIfNeeded();
+	await expect(page.getByRole('heading', { name: 'How data moves' })).toBeInViewport();
+
+	const note = page.getByText('Models live in version control', { exact: false });
+	await expect(note).toBeHidden();
+	await page.getByText('[tested]').focus();
+	await expect(note).toBeVisible();
+});
