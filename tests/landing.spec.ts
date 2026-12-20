@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('shows only the landing page and retires the old routes', async ({ page, request }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
-	await expect(page.getByRole('main').locator('p')).toHaveText('AI Engineering Lead');
+	await expect(page.getByRole('main').getByText('AI Engineering Lead', { exact: true })).toHaveText('AI Engineering Lead');
 	await expect(page.getByRole('link')).toHaveCount(0);
 
 	for (const path of ['/portfolio/', '/cv/', '/blog/', '/blog/hello-world/', '/charles/', '/Frankie_Seabrook_CV.pdf']) {
@@ -13,7 +13,7 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 
 test('switches through all four Geist themes with the keyboard', async ({ page }) => {
 	await page.goto('/');
-	const heading = page.getByRole('heading');
+	const heading = page.getByRole('heading', { level: 1 });
 	const themes = [
 		['Sans', 'Geist', 'rgb(22, 26, 44)'],
 		['Serif', 'Geist Serif', 'rgb(243, 239, 228)'],
@@ -35,4 +35,20 @@ test('switches through all four Geist themes with the keyboard', async ({ page }
 	}
 	await sans.click();
 	await expect(sans).toBeChecked();
+});
+
+test('inspects a token and recalculates attention with temperature', async ({ page }) => {
+	await page.goto('/');
+	const demo = page.getByRole('region', { name: 'Attention map' });
+	const reading = demo.getByRole('status').filter({ hasText: 'attends most to' });
+	await expect(reading).toContainText('“learn” attends most to “systems” (48%)');
+
+	await demo.getByRole('button', { name: 'Build', exact: true }).click();
+	await expect(reading).toContainText('“Build” attends most to “systems” (43%)');
+
+	const temperature = demo.getByRole('slider', { name: 'Temperature' });
+	await temperature.press('Home');
+	await expect(demo.locator('output')).toHaveText('0.5');
+	await expect(reading).toContainText('“Build” attends most to “systems” (55%)');
+	await expect(demo.getByRole('row').filter({ has: demo.getByRole('button', { name: 'Build' }) }).getByRole('cell').nth(1)).toHaveText('55%');
 });

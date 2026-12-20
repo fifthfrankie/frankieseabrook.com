@@ -1,4 +1,6 @@
 ---
+import AttentionMap from "../components/AttentionMap.astro";
+
 const themes = [
 	{ id: 'sans', label: 'Sans' },
 	{ id: 'serif', label: 'Serif' },
@@ -17,20 +19,26 @@ const themes = [
 		<title>Frankie Seabrook</title>
 	</head>
 	<body>
+		<header class="site-header">
+			<div class="theme-switcher" role="group" aria-label="Theme">
+				<span class="theme-label" aria-hidden="true">Theme</span>
+				{themes.map(({ id, label }) => (
+					<label title={label}>
+						<input type="radio" name="theme" value={id} aria-label={label} checked={id === 'sans'} />
+						<span class="theme-tile" aria-hidden="true">
+							<span class:list={['theme-icon', id]}></span>
+						</span>
+					</label>
+				))}
+			</div>
+		</header>
 		<main>
-			<h1>Frankie Seabrook</h1>
-			<p>AI Engineering Lead</p>
+			<div class="identity">
+				<h1><span>Frankie</span> <span>Seabrook</span></h1>
+				<p class="role">AI Engineering Lead</p>
+			</div>
+			<AttentionMap />
 		</main>
-		<div class="theme-switcher" role="group" aria-label="Theme">
-			{themes.map(({ id, label }) => (
-				<label title={label}>
-					<input type="radio" name="theme" value={id} aria-label={label} checked={id === 'sans'} />
-					<span class="theme-tile" aria-hidden="true">
-						<span class:list={['theme-icon', id]}></span>
-					</span>
-				</label>
-			))}
-		</div>
 	</body>
 </html>
 
@@ -68,19 +76,21 @@ const themes = [
 		--ink: #f5f3ff;
 		--accent: #cbc4ff;
 		--type: Geist, system-ui, sans-serif;
-		--heading-size: clamp(2.6rem, 7.7vw, 6.75rem);
+		--heading-size: clamp(3.75rem, 8.1vw, 7.35rem);
 		--heading-weight: 680;
 		--role-weight: 450;
-		--tracking: -.07em;
-		--content-width: min(58rem, calc(100% - 3rem));
-		--controls-inset: clamp(1.25rem, 4vw, 2rem);
-		position: relative;
+		--tracking: -.048em;
+		--content-width: min(72rem, calc(100% - clamp(2rem, 8vw, 8rem)));
+		--grid: color-mix(in srgb, var(--ink) 5%, transparent);
 		display: grid;
-		align-items: center;
+		grid-template-rows: auto 1fr;
 		min-height: 100vh;
 		min-height: 100svh;
 		margin: 0;
-		background: var(--paper);
+		background-color: var(--paper);
+		background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+			linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+		background-size: 28px 28px;
 		color: var(--ink);
 		font-family: var(--type);
 	}
@@ -100,7 +110,7 @@ const themes = [
 		--ink: #edf6ee;
 		--accent: #a5d7b2;
 		--type: "Geist Mono", ui-monospace, monospace;
-		--heading-size: clamp(2.2rem, 6.7vw, 5.65rem);
+		--heading-size: clamp(3rem, 7.1vw, 6rem);
 		--tracking: -.065em;
 	}
 
@@ -109,28 +119,41 @@ const themes = [
 		--ink: #fff6df;
 		--accent: #ffc47d;
 		--type: "Geist Pixel", ui-monospace, monospace;
-		--heading-size: clamp(2.15rem, 6.7vw, 5.65rem);
+		--heading-size: clamp(3rem, 7.1vw, 6rem);
 		--heading-weight: 500;
 		--role-weight: 500;
 		--tracking: -.025em;
 	}
 
-	main {
-		width: var(--content-width);
-		margin-inline: auto;
-		padding-block: calc(4.5rem + var(--controls-inset));
+	.site-header, main { width: var(--content-width); margin-inline: auto; }
+	.site-header {
+		display: flex;
+		justify-content: flex-end;
+		padding-block: .75rem;
+		border-bottom: 1px solid color-mix(in srgb, var(--ink) 25%, var(--paper));
 	}
+
+	main {
+		display: grid;
+		grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+		align-items: center;
+		gap: clamp(1.75rem, 5vw, 5rem);
+		padding-block: clamp(3.25rem, 8vw, 7rem);
+	}
+
+	.identity { min-width: 0; }
+	h1 span { display: block; }
 
 	h1 {
 		margin: 0;
 		font-size: var(--heading-size);
 		font-weight: var(--heading-weight);
 		letter-spacing: var(--tracking);
-		line-height: 1.02;
+		line-height: .96;
 	}
 
-	p {
-		margin: .85rem 0 0;
+	.role {
+		margin: 1.25rem 0 0;
 		color: var(--accent);
 		font-size: clamp(1.15rem, 2.25vw, 1.6rem);
 		font-weight: var(--role-weight);
@@ -138,13 +161,17 @@ const themes = [
 	}
 
 	.theme-switcher {
-		position: absolute;
-		inset-inline: 0;
-		bottom: var(--controls-inset);
-		width: var(--content-width);
-		margin-inline: auto;
 		display: flex;
-		gap: .35rem;
+		align-items: center;
+		gap: .25rem;
+	}
+
+	.theme-label { color: var(--accent); font: .72rem "Geist Mono", monospace; margin-right: .5rem; }
+
+	@media (max-width: 820px) {
+		main { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 2.5rem; }
+		h1 { font-size: clamp(3.25rem, 12vw, var(--heading-size)); }
+		main > :last-child { max-width: 34rem; }
 	}
 
 	.theme-switcher label {

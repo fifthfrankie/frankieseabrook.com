@@ -1,0 +1,170 @@
+---
+const tokens = ['Build', 'systems', 'that', 'learn'];
+const weights = [
+	[36, 43, 8, 13],
+	[27, 20, 9, 44],
+	[11, 34, 22, 33],
+	[20, 48, 12, 20],
+];
+const initialRow = tokens.length - 1;
+---
+
+<section class="attention" id="attention" aria-labelledby="attention-title">
+	<header class="panel-header">
+		<div>
+			<h2 id="attention-title">Attention map</h2>
+			<p>Select a row to inspect a query token.</p>
+		</div>
+		<span>Demo</span>
+	</header>
+
+	<div class="matrix">
+		<table aria-label="Illustrative attention weights for Build systems that learn">
+			<thead>
+				<tr>
+					<th scope="col">Query</th>
+					{tokens.map((token) => <th scope="col">{token}</th>)}
+				</tr>
+			</thead>
+			<tbody>
+				{weights.map((row, index) => (
+					<tr>
+						<th scope="row">
+							<button type="button" aria-pressed={index === initialRow ? 'true' : 'false'} disabled>{tokens[index]}</button>
+						</th>
+						{row.map((weight) => (
+							<td data-weight={weight} style={`--heat: ${8 + weight * .46}%`}>{weight}%</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</table>
+		<div class="legend" aria-hidden="true">
+			<span>Lower</span><span class="legend-scale"></span><span>Higher</span>
+		</div>
+	</div>
+
+	<div class="panel-controls">
+		<div class="temperature">
+			<label for="temperature">Temperature</label>
+			<output for="temperature" aria-live="off">1.0</output>
+			<input id="temperature" type="range" min=".5" max="2" step=".1" value="1" disabled />
+		</div>
+		<p class="reading" role="status">“learn” attends most to “systems” (48%).</p>
+	</div>
+</section>
+
+<script>
+	const panel = document.querySelector<HTMLElement>('#attention')!;
+	const slider = panel.querySelector<HTMLInputElement>('input')!;
+	const output = panel.querySelector<HTMLOutputElement>('output')!;
+	const reading = panel.querySelector<HTMLElement>('.reading')!;
+	const queries = [...panel.querySelectorAll<HTMLButtonElement>('tbody button')];
+	const rows = [...panel.querySelectorAll('tbody tr')].map((row) => (
+		[...row.querySelectorAll<HTMLTableCellElement>('td')].map((cell) => ({
+			cell,
+			weight: Number(cell.dataset.weight) / 100,
+		}))
+	));
+
+	function updateReading() {
+		const selected = queries.findIndex((query) => query.getAttribute('aria-pressed') === 'true');
+		const row = rows[selected];
+		const peak = row.reduce((best, current) => (
+			Number(current.cell.dataset.current) > Number(best.cell.dataset.current) ? current : best
+		));
+		const key = row.indexOf(peak);
+		reading.textContent = `“${queries[selected].textContent}” attends most to “${queries[key].textContent}” (${peak.cell.textContent}).`;
+	}
+
+	function updateWeights() {
+		const temperature = slider.valueAsNumber;
+		output.value = temperature.toFixed(1);
+		for (const row of rows) {
+			const scaled = row.map(({ weight }) => weight ** (1 / temperature));
+			const total = scaled.reduce((sum, weight) => sum + weight, 0);
+			row.forEach(({ cell }, index) => {
+				const percentage = scaled[index] / total * 100;
+				cell.dataset.current = String(percentage);
+				cell.textContent = `${Math.round(percentage)}%`;
+				cell.style.setProperty('--heat', `${8 + percentage * .46}%`);
+			});
+		}
+		updateReading();
+	}
+
+	for (const query of queries) {
+		query.disabled = false;
+		query.addEventListener('click', () => {
+			const previous = queries.find((button) => button.getAttribute('aria-pressed') === 'true');
+			previous?.setAttribute('aria-pressed', 'false');
+			query.setAttribute('aria-pressed', 'true');
+			updateReading();
+		});
+	}
+	slider.disabled = false;
+	slider.addEventListener('input', updateWeights);
+	updateWeights();
+</script>
+
+<style>
+	.attention {
+		--panel: color-mix(in srgb, var(--paper) 96%, var(--ink));
+		--line: color-mix(in srgb, var(--ink) 23%, var(--paper));
+		--muted: color-mix(in srgb, var(--ink) 75%, var(--paper));
+		min-width: 0;
+		border: 1px solid var(--line);
+		background: var(--panel);
+		font-family: Geist, system-ui, sans-serif;
+	}
+	.panel-header, .matrix, .panel-controls { padding: clamp(.8rem, 2.1vw, 1.4rem); }
+	.panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
+	.panel-header h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.035em; }
+	.panel-header p { margin: .35rem 0 0; font-size: .82rem; color: var(--muted); }
+	.panel-header span {
+		border: 1px solid var(--line);
+		padding: .24rem .45rem;
+		color: var(--accent);
+		font: .72rem "Geist Mono", monospace;
+	}
+	.matrix, .panel-controls { border-top: 1px solid var(--line); }
+	.matrix { background: color-mix(in srgb, var(--paper) 98%, var(--ink)); }
+	table { width: 100%; table-layout: fixed; border-spacing: 3px; font: .73rem "Geist Mono", monospace; }
+	th { font-weight: 500; color: var(--muted); }
+	thead th { padding-block: 0 .55rem; }
+	thead th:first-child { width: 23%; text-align: left; }
+	td {
+		height: 43px;
+		border: 1px solid transparent;
+		background: color-mix(in srgb, var(--accent) var(--heat), var(--paper));
+		text-align: center;
+		font-variant-numeric: tabular-nums;
+	}
+	tr:has(button[aria-pressed="true"]) td { border-color: var(--accent); font-weight: 650; }
+	button {
+		width: 100%;
+		min-height: 44px;
+		padding: 0 .18rem;
+		border: 1px solid transparent;
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	button[aria-pressed="true"], button:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
+	button[aria-pressed="true"] { border-color: var(--accent); }
+	button:disabled { cursor: default; }
+	.legend { display: flex; justify-content: flex-end; align-items: center; gap: .45rem; margin-top: .65rem; color: var(--muted); font-size: .7rem; }
+	.legend-scale {
+		width: 50px;
+		height: 6px;
+		background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, var(--paper)), color-mix(in srgb, var(--accent) 48%, var(--paper)));
+	}
+	.temperature { display: grid; grid-template-columns: 1fr auto; gap: .24rem .75rem; font-size: .84rem; }
+	output { color: var(--accent); font-family: "Geist Mono", monospace; }
+	input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 28px; accent-color: var(--accent); cursor: pointer; }
+	.reading { color: var(--muted); font: .73rem/1.5 "Geist Mono", monospace; margin: .5rem 0 0; }
+	button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+	@media (max-width: 370px) { table { font-size: .65rem; border-spacing: 2px; } }
+</style>
