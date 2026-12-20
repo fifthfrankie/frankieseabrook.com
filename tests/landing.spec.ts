@@ -74,17 +74,19 @@ test('hovering the name charges it', async ({ page }) => {
 	await expect(charge).toHaveAttribute('style', /--hx/);
 });
 
-test('a tool links to its docs, and the dots stay off logos', async ({ page }) => {
+test('a tool links to its docs, and the drop follows the pointer but stays off logos', async ({ page }) => {
 	await page.goto('/');
 	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Databricks' });
 	await expect(tool).toHaveAttribute('href', 'https://docs.databricks.com/');
-	const dots = page.locator('.dots');
+	const drop = page.locator('.drop');
+	await page.mouse.move(900, 100);
+	await expect.poll(() => drop.evaluate((c: HTMLCanvasElement) => c.getContext('2d')!.getImageData(120, 120, 1, 1).data[3])).toBeGreaterThan(0);
 	await tool.hover();
-	await expect(dots).toBeHidden();
+	await expect(drop).toBeHidden();
 	await page.getByRole('heading', { level: 1 }).hover();
-	await expect(dots).toBeHidden();
-	await page.mouse.move(5, 5);
-	await expect(dots).toBeVisible();
+	await expect(drop).toBeHidden();
+	await page.mouse.move(900, 100);
+	await expect(drop).toBeVisible();
 });
 
 test('the waves move, even under Reduce Motion, and can be paused', async ({ page }) => {
