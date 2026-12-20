@@ -6,9 +6,13 @@ test('shows the landing page and keeps the old routes retired', async ({ page, r
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
 	await expect(page.getByText('Data & AI Engineering Manager', { exact: true })).toBeVisible();
-	await expect(page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem')).toHaveText([
+	const stack = page.getByRole('list', { name: 'Tech stack' });
+	await expect(stack.getByRole('listitem').locator('> span:first-child')).toHaveText([
 		'Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS Viya',
 	]);
+	await expect(stack.getByRole('img', { name: /[1-5] out of 5 stars/ })).toHaveCount(12);
+	await expect(stack.getByRole('listitem').filter({ hasText: 'Databricks' }).getByRole('img')).toHaveAccessibleName('5 out of 5 stars');
+	await expect(stack.getByRole('listitem').filter({ hasText: 'SAS Viya' }).getByRole('img')).toHaveAccessibleName('3 out of 5 stars');
 	await expect(page.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/fifthfrankie');
 	await expect(page.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/frankieseabrook/');
 
@@ -19,7 +23,7 @@ test('shows the landing page and keeps the old routes retired', async ({ page, r
 
 test('serves a single small document with no site-owned scripts or subresources', async ({ page }) => {
 	const response = await page.goto('/');
-	expect((await response!.body()).length).toBeLessThan(11_000);
+	expect((await response!.body()).length).toBeLessThan(12_500);
 	// Deploy Previews can include Netlify's feedback toolbar.
 	await expect(page.locator('script:not([src="/.netlify/scripts/cdp"]), link[rel="stylesheet"], link[as="font"]')).toHaveCount(0);
 	const assets = await page.evaluate(() => performance.getEntriesByType('resource')
@@ -34,6 +38,9 @@ for (const [width, height] of [[1280, 620], [375, 667], [320, 568]]) {
 		await page.setViewportSize({ width, height });
 		await page.goto('/');
 		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+		const paper = await page.getByRole('main').boundingBox();
+		expect(paper?.width).toBe(width);
+		expect(paper?.height).toBeGreaterThanOrEqual(height);
 		await expect(page.getByRole('link', { name: 'LinkedIn' })).toBeInViewport({ ratio: 1 });
 	});
 }
@@ -57,7 +64,7 @@ test('expands About and the CV with native keyboard controls', async ({ page }) 
 	await about.press('Space');
 	await expect(blurb).toBeHidden();
 
-	const cv = page.getByText('Curriculum vitae', { exact: true });
+	const cv = page.getByText('CV', { exact: true });
 	await cv.press('Enter');
 	await expect(page.getByText('took Databricks into production')).toBeVisible();
 	await page.getByText('BI Engineer / Developer').click();
