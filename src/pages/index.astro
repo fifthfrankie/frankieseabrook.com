@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import Shell from '../layouts/Shell.astro';
 import { stack } from '../data';
+import Panels from '../components/Panels.astro';
 
 // Inlined so the outline can be traced on hover. These are the repo's own files.
 const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').replace(/<title>.*?<\/title>/, '');
@@ -9,7 +10,7 @@ const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').r
 const session = [
 	['whoami', 'Frankie Seabrook'],
 	['cat role.txt', 'Data & AI Engineering Manager'],
-	['ls stack/', stack.map(([, name]) => name.toLowerCase()).join('  ')],
+	['ls stack/', stack.map(([, name]) => name).join('  ')],
 ];
 
 ---
@@ -68,22 +69,27 @@ const session = [
 						</svg>
 						<p class="role">Data &amp; AI Engineering Manager</p>
 						<p class="slug" data-decode>&gt;&gt; ingest-transform-analyse</p>
+						<div class="open">
+							<button type="button" data-open="about" aria-haspopup="dialog">About</button>
+							<button type="button" data-open="cv" aria-haspopup="dialog">View my CV</button>
+						</div>
 					</div>
 					<div id="terminal">
 				<div class="card terminal">
 					{session.map(([command, output], index) => (
 						<div style={`--n: ${index}`}>
 							<p class="command">$ {command}</p>
-							<p>{output}</p>
+							<p class={command === 'whoami' ? 'name-line' : undefined}>{output}</p>
 						</div>
 					))}
 				</div>
 					</div>
 				</div>
 				<ul aria-label="Tech stack">
-					{stack.map(([file, name, href]) => (
-						<li><a href={href} target="_blank" rel="noopener"><span class="mark" set:html={art(file)} aria-hidden="true"></span>{name}</a></li>
+					{stack.map(([file, name]) => (
+						<li><span class="tool"><span class="mark" set:html={art(file)} aria-hidden="true"></span>{name}</span></li>
 					))}
 				</ul>
 			</section>
+			<Panels />
 </Shell>
