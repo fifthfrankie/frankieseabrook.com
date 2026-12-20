@@ -1,0 +1,100 @@
+---
+// The CV, in a pop-up over the home page. From the LinkedIn profile and previous CV.
+const jobs = [
+	{
+		title: 'Senior Business Intelligence Consultant', company: 'Nationwide Building Society', dates: 'Mar 2025 – present',
+		points: [
+			'Lead a Databricks-first approach to analytics delivery, and took Databricks into production.',
+			'Designed the MVP and governance for Genie Spaces and Unity Catalog metric views, with evaluation guardrails and rollout.',
+			'Lead AI adoption for conversational analytics and AI/BI, including a three-month pilot testing LLM-generated SQL.',
+			'Maintain CI/CD for AI/BI solutions and data assets.',
+			'Manage two direct reports and built a Databricks and Power BI curriculum for 100 analysts.',
+		],
+		stack: 'Databricks, Genie, Unity Catalog, SQL, Python, Power BI',
+	},
+	{
+		title: 'Lead Business Intelligence Developer', company: 'Nationwide Building Society', dates: 'Dec 2023 – Mar 2025',
+		points: [
+			'Led development of enterprise BI solutions and data products.',
+			'Improved data models and reporting structures for consistency and trust.',
+			'Raised development standards and widened self-service.',
+		],
+		stack: 'Power BI, Teradata SQL',
+	},
+	{
+		title: 'BI Engineer / Developer', company: 'Solent NHS Trust', dates: 'Mar 2023 – Dec 2023',
+		points: [
+			'Helped migrate from on-premises SQL Server to Azure Databricks, using a medallion architecture.',
+			'Built gold-layer workflows and CI/CD pipelines across Dev, Test and Production.',
+			'Contributed to a Power BI self-service model used by around 4,000 colleagues.',
+		],
+		stack: 'Azure Databricks, SQL, Power BI, Git',
+	},
+	{
+		title: 'Business Intelligence Developer', company: 'Solent NHS Trust', dates: 'Sep 2022 – Mar 2023',
+		points: [
+			'Developed trusted datasets and models for operational and self-service analytics.',
+			'Refactored migration scripts, cutting a six-week sprint to two weeks.',
+			'Wrote a Python plotting library for Power BI developers.',
+		],
+		stack: 'SQL, Python, Power BI',
+	},
+	{
+		title: 'Quality Systems & Intelligence Officer', company: 'Solent NHS Trust', dates: 'Sep 2021 – Sep 2022',
+		points: [
+			'Ran quality, performance, major incident and risk reporting across the Trust.',
+			'Helped automate CSV incident data ingestion in the Ulysses system.',
+		],
+		stack: 'Power BI, Microsoft Azure',
+	},
+	{
+		title: 'Quality and production roles', company: 'Nicholls and Clarke Group', dates: 'Nov 2016 – Sep 2021',
+		points: [
+			'Progressed from line operative to quality controller, then quality assurance manager.',
+			'Led investigations into product and process issues and improved quality reporting.',
+		],
+	},
+];
+---
+
+<dialog class="panel" id="cv" aria-labelledby="cv-title">
+	<header><h2 id="cv-title">Curriculum vitae</h2><form method="dialog"><button>Close</button></form></header>
+	{jobs.map((job, i) => (
+		<details name="job" open={i === 0}>
+			<summary>{job.title}<small>{job.company} · {job.dates}</small></summary>
+			<ul>{job.points.map((point) => <li>{point}</li>)}</ul>
+			{job.stack && <p>{job.stack}</p>}
+		</details>
+	))}
+	<p class="study">BA (Hons) Popular Music Production, Southampton Solent University, 2015.</p>
+</dialog>
+
+<script>
+	const panel = document.querySelector<HTMLDialogElement>('#cv')!;
+	document.querySelector('[data-open]')!.addEventListener('click', () => panel.showModal());
+	panel.addEventListener('click', (event) => event.target === panel && panel.close());
+</script>
+
+<style is:global>
+	.open { display: flex; margin-top: 1rem; }
+	.open button, .panel header button { min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); background: none; font: .8rem "Geist Mono", ui-monospace, monospace; cursor: pointer; }
+	.open button:hover, .panel header button:hover { border-color: var(--accent); }
+
+	.panel { box-sizing: border-box; width: min(40rem, calc(100% - 1rem)); max-height: min(40rem, calc(100dvh - 1rem)); padding: 1rem; border-color: var(--line); }
+	.panel header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .5rem; }
+	.panel h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
+	.panel details { border-top: 1px solid var(--line); }
+	.panel summary { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .7rem 0; cursor: pointer; list-style: none; }
+	.panel summary::-webkit-details-marker { display: none; }
+	.panel summary::after { content: "+"; grid-area: 1 / 2; color: var(--accent); }
+	.panel [open] summary::after { content: "−"; }
+	.panel summary:hover { color: var(--accent); }
+	.panel summary small { grid-column: 1; color: var(--muted); font-size: .85rem; }
+	.panel details ul { display: grid; gap: .35rem; margin: 0 0 .5rem; padding-left: 1.1rem; list-style: disc; font-size: .9rem; }
+	.panel details p { margin: 0 0 .9rem; color: var(--accent); font: .8rem "Geist Mono", ui-monospace, monospace; }
+	.panel .study { padding-top: .75rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .85rem; }
+
+	@media (max-width: 760px) {
+		.open { margin-top: .5rem; }
+	}
+</style>
