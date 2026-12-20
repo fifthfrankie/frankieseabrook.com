@@ -10,7 +10,7 @@ const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').r
 const session = [
 	['whoami', 'Frankie Seabrook'],
 	['cat role.txt', 'Data & AI Engineering Manager'],
-	['ls stack/', stack.map(([, name]) => name.toLowerCase()).join('  ')],
+	['ls stack/', stack.map(([, name]) => name).join('  ')],
 ];
 
 ---
@@ -70,8 +70,8 @@ const session = [
 						<p class="role">Data &amp; AI Engineering Manager</p>
 						<p class="slug" data-decode>&gt;&gt; ingest-transform-analyse</p>
 						<div class="open">
-							<button type="button" data-open="query" aria-haspopup="dialog">query my career</button>
-							<button type="button" data-open="case" aria-haspopup="dialog">poc → production</button>
+							<button type="button" data-open="query" aria-haspopup="dialog">Query my career</button>
+							<button type="button" data-open="case" aria-haspopup="dialog">PoC → production</button>
 						</div>
 					</div>
 					<div id="terminal">
@@ -79,7 +79,7 @@ const session = [
 					{session.map(([command, output], index) => (
 						<div style={`--n: ${index}`}>
 							<p class="command">$ {command}</p>
-							<p>{output}</p>
+							<p class={command === 'whoami' ? 'name-line' : undefined}>{output}</p>
 						</div>
 					))}
 				</div>

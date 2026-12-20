@@ -64,18 +64,18 @@ export function start(panel: HTMLElement) {
 		body.replaceChildren(...result.rows.map((r) => {
 			const tr = document.createElement('tr');
 			tr.append(
-				cell('project', r.title, `${r.summary} ${r.techStack.join(', ')}.`),
-				cell('domain', r.domain),
-				cell('team', r.teamSpan === null ? '–' : String(r.teamSpan)),
-				cell('days to prod', r.daysToProd === null ? '–' : String(r.daysToProd)),
-				cell('status', r.status),
-				cell('impact', r.impactMetric),
-				cell('year', r.year),
+				cell('Project', r.title, `${r.summary} ${r.techStack.join(', ')}.`),
+				cell('Domain', r.domain),
+				cell('Team', r.teamSpan === null ? '–' : String(r.teamSpan)),
+				cell('Days to prod', r.daysToProd === null ? '–' : String(r.daysToProd)),
+				cell('Status', r.status),
+				cell('Impact', r.impactMetric),
+				cell('Year', r.year),
 			);
 			return tr;
 		}));
-		find('[role="status"]').textContent = result.rows.length ? `${result.rows.length} of ${career.length} projects` : preset === 'fast' ? 'no delivery times recorded yet' : 'nothing matches';
-		find('figcaption').textContent = result.measure === 'teamSpan' ? 'average team span by domain' : 'projects by domain';
+		find('[role="status"]').textContent = result.rows.length ? `${result.rows.length} of ${career.length} projects` : preset === 'fast' ? 'No delivery times recorded yet' : 'Nothing matches';
+		find('figcaption').textContent = result.measure === 'teamSpan' ? 'Average team span by domain' : 'Projects by domain';
 		bars.forEach((bar, i) => {
 			bar.querySelector<HTMLElement>('i')!.style.transform = `scaleX(${result.bars[i] / scale[result.measure]})`;
 			bar.querySelector('b')!.textContent = result.bars[i] ? String(result.bars[i]) : '–';

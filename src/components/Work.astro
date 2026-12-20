@@ -27,16 +27,16 @@ const states = [
 	},
 ];
 const metrics = [
-	['latency p95', '4.2s', '820ms'],
-	['cost per 1k', '$0.14', '$0.03'],
-	['pii guardrails', 'None', 'Automated'],
-	['sla', 'Unmanaged', '99.9%'],
+	['Latency p95', '4.2s', '820ms'],
+	['Cost per 1k', '$0.14', '$0.03'],
+	['PII guardrails', 'None', 'Automated'],
+	['SLA', 'Unmanaged', '99.9%'],
 ];
 ---
 
 <dialog class="panel" id="query" aria-labelledby="query-title">
-	<header><h2 id="query-title">query my career</h2><form method="dialog"><button>close</button></form></header>
-	<input type="search" aria-label="Search systems" placeholder="search stack, domain, status" autocomplete="off" />
+	<header><h2 id="query-title">Query my career</h2><form method="dialog"><button>Close</button></form></header>
+	<input type="search" aria-label="Search systems" placeholder="Search stack, domain or status" autocomplete="off" />
 	<div class="chips">
 		{chips.map(([id, label]) => <button type="button" data-preset={id} aria-pressed={String(id === 'all')}>{label}</button>)}
 		<button type="button" data-sql aria-pressed="false" aria-controls="sql">Show SQL</button>
@@ -49,7 +49,7 @@ const metrics = [
 				{domains.map((domain) => <div class="bar"><span>{domain}</span><span class="track"><i></i></span><b></b></div>)}
 			</figure>
 			<table>
-				<thead><tr><th>project</th><th>domain</th><th>team</th><th>days to prod</th><th>status</th><th>impact</th><th>year</th></tr></thead>
+				<thead><tr><th>Project</th><th>Domain</th><th>Team</th><th>Days to prod</th><th>Status</th><th>Impact</th><th>Year</th></tr></thead>
 				<tbody></tbody>
 			</table>
 		</div>
@@ -58,7 +58,7 @@ const metrics = [
 </dialog>
 
 <dialog class="panel" id="case" aria-labelledby="case-title">
-	<header><h2 id="case-title">from proof of concept to production</h2><form method="dialog"><button>close</button></form></header>
+	<header><h2 id="case-title">From proof of concept to production</h2><form method="dialog"><button>Close</button></form></header>
 	<div class="chips">
 		{states.map((s, i) => <button type="button" data-state={s.id} aria-pressed={String(i === 0)}>{s.label}</button>)}
 	</div>
@@ -84,7 +84,7 @@ const metrics = [
 					<div><dt>{label}</dt><dd><span class="poc">{poc}</span><span class="prod">{prod}</span></dd></div>
 				))}
 			</dl>
-			<p class="why" aria-live="polite">select a step to see why it matters.</p>
+			<p class="why" aria-live="polite">Select a step to see why it matters.</p>
 		</div>
 	</div>
 </dialog>
@@ -120,7 +120,7 @@ const metrics = [
 
 <style is:global>
 	.open { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
-	.open button, .chips button, .panel header button { min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); background: none; font: .7rem "Geist Mono", ui-monospace, monospace; cursor: pointer; }
+	.open button, .chips button, .panel header button { min-height: 44px; padding: 0 .75rem; border: 1px solid var(--line); background: none; font: .8rem "Geist Mono", ui-monospace, monospace; cursor: pointer; }
 	.open button:hover, .chips button:hover, .panel header button:hover { border-color: var(--accent); }
 	.chips button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, transparent); }
 
@@ -130,22 +130,22 @@ const metrics = [
 	.panel > * { flex: none; }
 	.panel header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 	.panel h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
-	.count, .panel figcaption { margin: 0; color: var(--muted); font-size: .75rem; }
+	.count, .panel figcaption { margin: 0; color: var(--muted); font-size: .85rem; }
 	.panel input[type="search"] { border: 1px solid var(--line); }
 	.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
 
 	.panel > .output { flex: 1; position: relative; min-height: 12rem; overflow: hidden; }
 	.scroll { height: 100%; overflow: auto; }
 	.panel figure { margin: 0 0 1rem; }
-	.bar { display: grid; grid-template-columns: minmax(0, 11rem) 1fr 2.5rem; gap: .75rem; align-items: center; font: .7rem/1.8 "Geist Mono", ui-monospace, monospace; }
+	.bar { display: grid; grid-template-columns: minmax(0, 11rem) 1fr 2.5rem; gap: .75rem; align-items: center; font: .8rem/1.8 "Geist Mono", ui-monospace, monospace; }
 	.track { height: .5rem; background: var(--grid); }
 	.bar i { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left; transition: transform .35s; }
 	.bar b { font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
-	.panel table { width: 100%; border-collapse: collapse; font-size: .8rem; font-variant-numeric: tabular-nums; }
+	.panel table { width: 100%; border-collapse: collapse; font-size: .9rem; line-height: 1.5; font-variant-numeric: tabular-nums; }
 	.panel th, .panel td { padding: .4rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 	.panel th { color: var(--muted); font-weight: 400; }
 	.panel td small { display: block; color: var(--muted); }
-	.panel pre { position: absolute; inset: auto 0 0; box-sizing: border-box; max-height: 100%; margin: 0; padding: .75rem; overflow: auto; border: 1px solid var(--accent); background: var(--paper); font: .7rem/1.6 "Geist Mono", ui-monospace, monospace; white-space: pre-wrap; text-transform: none; visibility: hidden; opacity: 0; transform: translateY(1rem); transition: transform .2s, opacity .2s, visibility .2s; }
+	.panel pre { position: absolute; inset: auto 0 0; box-sizing: border-box; max-height: 100%; margin: 0; padding: .75rem; overflow: auto; border: 1px solid var(--accent); background: var(--paper); font: .8rem/1.6 "Geist Mono", ui-monospace, monospace; white-space: pre-wrap; visibility: hidden; opacity: 0; transform: translateY(1rem); transition: transform .2s, opacity .2s, visibility .2s; }
 	.panel:has([data-sql][aria-pressed="true"]) pre { visibility: visible; opacity: 1; transform: none; }
 
 	.case { display: grid; grid-template-columns: minmax(0, 22rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
@@ -160,7 +160,7 @@ const metrics = [
 	[data-show="poc"] .poc, [data-show="prod"] .prod { opacity: 1; visibility: visible; transform: none; }
 	[data-show="poc"] .poc path, [data-show="prod"] .prod path { stroke-dashoffset: 0; }
 	.case dl { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin: 0; }
-	.case dt { color: var(--muted); font-size: .75rem; }
+	.case dt { color: var(--muted); font-size: .85rem; }
 	/* Both values share one cell, so switching cannot move anything. */
 	.case dd { display: grid; margin: 0; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 	.case dd span { grid-area: 1 / 1; }
@@ -168,6 +168,7 @@ const metrics = [
 
 	@media (max-width: 760px) {
 		.open { margin-top: .5rem; }
+		.open button { padding: 0 .5rem; font-size: .75rem; }
 		.case { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 		/* Metrics and the note go first, so a tapped step explains itself on screen. */
 		.case > div { order: -1; }
