@@ -21,7 +21,8 @@ test('switches through all four Geist themes with the keyboard', async ({ page }
 		['Pixel', 'Geist Pixel', 'rgb(37, 33, 108)'],
 	];
 
-	await page.getByRole('radio', { name: 'Sans' }).focus();
+	const sans = page.getByRole('radio', { name: 'Sans' });
+	await sans.focus();
 	for (const [index, [name, font, background]] of themes.entries()) {
 		if (index > 0) await page.keyboard.press('ArrowRight');
 		await expect(page.getByRole('radio', { name })).toBeChecked();
@@ -32,4 +33,6 @@ test('switches through all four Geist themes with the keyboard', async ({ page }
 			return [...document.fonts].some((face) => face.family.replaceAll('"', '') === family && face.status === 'loaded');
 		}, font)).toBe(true);
 	}
+	await sans.click();
+	await expect(sans).toBeChecked();
 });
