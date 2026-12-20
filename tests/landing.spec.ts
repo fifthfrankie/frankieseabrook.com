@@ -64,7 +64,7 @@ test('the command menu filters and jumps to a section', async ({ page }) => {
 	await expect(page).toHaveURL(/\/work\/#ingest$/);
 	await expect(page.getByRole('heading', { name: 'Ingest' })).toBeInViewport();
 
-	await page.getByRole('button', { name: /Search/ }).click();
+	await page.keyboard.press('Control+k');
 	await page.keyboard.press('Escape');
 	await expect(menu).toBeHidden();
 });
@@ -125,7 +125,6 @@ test('a tool links to its docs, and the dots stay off logos', async ({ page }) =
 test('the navbar opens each page and leads home', async ({ page }) => {
 	await page.goto('/');
 	const nav = page.getByRole('navigation', { name: 'Pages' });
-	// Keyboard activation: the dev server's toolbar covers the bottom of the screen.
 	await nav.getByRole('link', { name: 'Work' }).press('Enter');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Semantic layers');
 	await expect(page.getByRole('heading', { name: 'How data moves' })).toBeAttached();
@@ -152,4 +151,22 @@ test('the waves move, even under Reduce Motion, and can be paused', async ({ pag
 	await page.reload();
 	expect(await arcsPaused()).toBe(true);
 	expect(await moving()).toBe(false);
+});
+
+for (const [width, height] of [[1280, 800], [1280, 620], [375, 812], [375, 667], [320, 568]]) {
+	test(`the home page fits one ${width}x${height} screen`, async ({ page }) => {
+		await page.setViewportSize({ width, height });
+		await page.goto('/');
+		await page.evaluate(() => document.fonts.ready);
+		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
+		await expect(page.getByRole('list', { name: 'Tech stack' })).toBeInViewport({ ratio: 1 });
+	});
+}
+
+test('the motion button pauses and plays', async ({ page }) => {
+	await page.goto('/');
+	await page.getByRole('button', { name: 'Pause motion' }).click();
+	expect(await page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused())).toBe(true);
+	await page.getByRole('button', { name: 'Play motion' }).click();
+	expect(await page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused())).toBe(false);
 });
