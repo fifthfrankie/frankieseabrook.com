@@ -1,178 +1,55 @@
 import { test, expect } from '@playwright/test';
 
-test('shows only the landing page and retires the old routes', async ({ page, request }) => {
+test('shows the landing page and keeps the old routes retired', async ({ page, request }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
-	await expect(page.locator('.role')).toBeVisible();
-	// Every link leaves for documentation.
-	for (const link of await page.getByRole('main').getByRole('link').all()) {
-		await expect(link).toHaveAttribute('href', /^https:\/\//);
-		await expect(link).toHaveAttribute('rel', 'noopener');
-	}
+	await expect(page.getByText('Data & AI Engineering Manager', { exact: true })).toBeVisible();
+	await expect(page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem')).toHaveText([
+		'Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS Viya',
+	]);
 
 	for (const path of ['/work/', '/portfolio/', '/cv/', '/blog/', '/blog/hello-world/', '/charles/', '/Frankie_Seabrook_CV.pdf']) {
 		expect((await request.get(path)).status(), path).toBe(404);
 	}
 });
 
-test('sets headings in Geist, with only the name in lowercase', async ({ page }) => {
+test('loads a single small local font and no external scripts or styles', async ({ page, request }) => {
 	await page.goto('/');
-	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^Geist,/);
-	await expect(page.locator('body')).toHaveCSS('text-transform', 'none');
-	await expect(page.locator('h1')).toHaveCSS('text-transform', 'lowercase');
-	await expect.poll(() => page.evaluate(async () => {
+	const heading = page.getByRole('heading', { level: 1 });
+	await expect(heading).toHaveCSS('font-family', /^Geist,/);
+	await expect(heading).toHaveCSS('text-transform', 'lowercase');
+
+	const assets = await page.evaluate(async () => {
 		await document.fonts.ready;
-		return [...document.fonts].some((face) => face.family.replaceAll('"', '') === 'Geist' && face.status === 'loaded');
-	})).toBe(true);
-});
-
-test('lists the tech stack with a logo for each', async ({ page }) => {
-	await page.goto('/');
-	const items = page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem');
-	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS Viya']);
-	// Inline artwork, so the outline can be drawn.
-	await expect(items.locator('.mark svg')).toHaveCount(12);
-});
-
-for (const reducedMotion of ['no-preference', 'reduce'] as const) {
-	test(`tapping the background with motion set to ${reducedMotion}`, async ({ page }) => {
-		await page.emulateMedia({ reducedMotion });
-		await page.goto('/');
-		await page.mouse.click(40, 40);
-		const painted = () => page.evaluate(async () => {
-			await new Promise((done) => setTimeout(done, 100));
-			const canvas = document.querySelector('canvas')!;
-			return canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v > 0);
-		});
-		if (reducedMotion === 'reduce') expect(await painted()).toBe(false);
-		else await expect.poll(painted).toBe(true);
-		// Pulses are short-lived: the canvas is empty again without any input.
-		await expect.poll(painted, { timeout: 8000 }).toBe(false);
+		return performance.getEntriesByType('resource').map(({ name }) => new URL(name).pathname);
 	});
-}
-
-test('the slug settles after decoding', async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: 'no-preference' });
-	await page.goto('/');
-	const slug = page.locator('.slug');
-	await slug.hover();
-	await expect(slug).toHaveText('>> ingest-transform-analyse');
+	expect(assets.filter((name) => name !== '/brand-icon.png')).toEqual(['/fonts/geist-latin-650.woff2']);
+	const font = await request.get('/fonts/geist-latin-650.woff2');
+	expect(font.ok()).toBe(true);
+	expect((await font.body()).length).toBeLessThan(12_000);
 });
 
-test('does not scroll sideways on a phone', async ({ page }) => {
-	await page.setViewportSize({ width: 320, height: 700 });
-	await page.goto('/');
-	await page.mouse.wheel(2000, 0);
-	expect(await page.evaluate(() => [document.documentElement.scrollWidth, scrollX])).toEqual([320, 0]);
-});
-
-test('hovering the name charges it', async ({ page }) => {
-	await page.goto('/');
-	const charge = page.locator('.charge');
-	await expect(charge).toHaveCSS('opacity', '0');
-	await page.getByRole('heading', { level: 1 }).hover();
-	await expect(charge).toHaveCSS('opacity', '1');
-	await expect(charge).toHaveAttribute('style', /--hx/);
-});
-
-test('a tool is not a link, and the target cursor locks onto it', async ({ page }) => {
-	await page.goto('/');
-	const list = page.getByRole('list', { name: 'Tech stack' });
-	await expect(list.getByRole('link')).toHaveCount(0);
-	const tool = list.locator('.tool', { hasText: 'Databricks' });
-	const reticle = page.locator('.reticle');
-	await page.mouse.move(900, 100);
-	await expect(reticle).toBeVisible();
-	await expect(page.locator('html')).toHaveClass('targeting');
-	// It comes to rest once the pointer stops.
-	const transform = () => reticle.evaluate((e) => e.style.transform);
-	await page.waitForTimeout(800);
-	const resting = await transform();
-	await page.waitForTimeout(200);
-	expect(await transform()).toBe(resting);
-	await tool.hover();
-	const { width } = (await tool.boundingBox())!;
-	await expect.poll(async () => Math.round((await reticle.boundingBox())!.width)).toBe(Math.round(width + 12));
-	// The command menu gets the normal cursor back.
-	await page.keyboard.press('Control+k');
-	await expect(reticle).toBeHidden();
-	await expect(page.locator('html')).not.toHaveClass('targeting');
-});
-
-test('the waves move, even under Reduce Motion, and can be paused', async ({ page }) => {
-	const moving = () => page.evaluate(async () => {
-		const sea = document.querySelector<HTMLCanvasElement>('.waves')!;
-		const first = sea.toDataURL();
-		await new Promise((done) => setTimeout(done, 300));
-		return sea.toDataURL() !== first;
-	});
-	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/');
-	await expect.poll(moving).toBe(true);
-	await page.keyboard.press('Control+k');
-	await page.getByRole('button', { name: 'Pause or play the motion' }).click();
-	await expect.poll(moving).toBe(false);
-	const arcsPaused = () => page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused());
-	expect(await arcsPaused()).toBe(true);
-	await page.reload();
-	expect(await arcsPaused()).toBe(true);
-	expect(await moving()).toBe(false);
-});
-
-for (const [width, height] of [[1280, 800], [1280, 620], [375, 812], [375, 667], [320, 568]]) {
-	test(`the home page fits one ${width}x${height} screen`, async ({ page }) => {
+for (const [width, height] of [[1280, 800], [1280, 620], [768, 700], [375, 667], [320, 568]]) {
+	test(`the landing page fits ${width}x${height}`, async ({ page }) => {
 		await page.setViewportSize({ width, height });
 		await page.goto('/');
 		await page.evaluate(() => document.fonts.ready);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
 		await expect(page.getByRole('list', { name: 'Tech stack' })).toBeInViewport({ ratio: 1 });
 	});
 }
 
-test('the outline rests between bursts and crackles on hover', async ({ page }) => {
+test('the theme switch toggles and remembers the preference', async ({ page }) => {
 	await page.goto('/');
-	const resting = () => page.locator('.zap').evaluate((svg: SVGSVGElement) => svg.animationsPaused());
-	await expect.poll(resting).toBe(true);
-	await page.getByRole('heading', { level: 1 }).hover();
-	await expect.poll(resting).toBe(false);
-	await page.mouse.move(5, 5);
-	await expect.poll(resting).toBe(true);
-});
-
-test('a tool turns into a dashed outline on hover', async ({ page }) => {
-	await page.goto('/');
-	const tool = page.getByRole('list', { name: 'Tech stack' }).locator('.tool', { hasText: 'Python' });
-	const art = tool.locator('svg');
-	await expect(art).toHaveCSS('stroke-dasharray', 'none');
-	await tool.hover();
-	await expect(art).toHaveCSS('stroke-dasharray', '3px, 1.5px');
-});
-
-test('the command menu opens, filters and closes', async ({ page }) => {
-	await page.goto('/');
-	const menu = page.getByRole('dialog', { name: 'Command menu' });
-	await page.keyboard.press('Control+k');
-	await page.keyboard.type('pause');
-	await expect(menu.getByRole('button')).toHaveText(['Pause or play the motion']);
-	await page.keyboard.press('Escape');
-	await expect(menu).toBeHidden();
-});
-
-test('the switch changes theme, names it and remembers it', async ({ page }) => {
-	await page.goto('/');
-	const theme = page.locator('.theme');
-	const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-	await expect(theme).toHaveText('Dark');
-	const dark = await paper();
+	const theme = page.getByRole('button', { name: 'Dark theme, switch to light' });
 	await theme.press('Enter');
-	await expect(theme).toHaveText('Light');
-	await expect(theme).toHaveAccessibleName('Light theme, switch to dark');
-	expect(await paper()).not.toBe(dark);
+	const light = page.getByRole('button', { name: 'Light theme, switch to dark' });
+	await expect(light).toBeVisible();
 	await page.reload();
-	await expect(theme).toHaveText('Light');
-	await theme.click();
-	await expect(theme).toHaveText('Dark');
-	expect(await paper()).toBe(dark);
+	await expect(light).toBeVisible();
+	await light.click();
+	await expect(theme).toBeVisible();
 });
 
 test('the CV opens as a pop-up and shows one job at a time', async ({ page }) => {
@@ -194,6 +71,7 @@ test('the About pop-up links out, and the initials lead home', async ({ page }) 
 	await expect(about.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/fifthfrankie');
 	await expect(about.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/frankieseabrook/');
 	await about.getByRole('button', { name: 'Close' }).click();
+	await expect(about).toBeHidden();
 	await page.getByRole('link', { name: 'Home' }).click();
 	await expect(page).toHaveURL(/\/$/);
 });

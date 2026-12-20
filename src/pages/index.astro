@@ -1,95 +1,85 @@
 ---
-import { readFileSync } from 'node:fs';
 import Shell from '../layouts/Shell.astro';
-import { stack } from '../data';
 import Panels from '../components/Panels.astro';
 
-// Inlined so the outline can be traced on hover. These are the repo's own files.
-const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').replace(/<title>.*?<\/title>/, '');
-
-const session = [
-	['whoami', 'Frankie Seabrook'],
-	['cat role.txt', 'Data & AI Engineering Manager'],
-	['ls stack/', stack.map(([, name]) => name).join('  ')],
+const stack = [
+	'Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow',
+	'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS Viya',
 ];
-
 ---
 
 <Shell>
-			<section class="hero" id="top">
-				<div class="intro">
-					<div>
-						<div class="name">
-							<h1><span>Frankie</span> <span>Seabrook</span></h1>
-							<!-- A hotter copy, shown only around the pointer. -->
-							<div class="charge" aria-hidden="true"><span>Frankie</span> <span>Seabrook</span></div>
-						</div>
-						<!-- Turns the name into a crackling outline: ring the letters, then jitter the ring with noise. -->
-						<svg class="zap" width="0" height="0" aria-hidden="true">
-							<filter id="electric" x="-15%" y="-30%" width="130%" height="160%" color-interpolation-filters="sRGB">
-								<feMorphology in="SourceAlpha" operator="dilate" radius="1.4" result="wide" />
-								<feComposite in="wide" in2="SourceAlpha" operator="out" result="ring" />
-								<feFlood flood-color="#c9fbf6" />
-								<feComposite in2="ring" operator="in" result="line" />
-								<feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="1" result="noise">
-									<animate attributeName="seed" values="1;2;3;4;5;6;7;8;9;10" dur="1.6s" calcMode="discrete" repeatCount="indefinite" />
-								</feTurbulence>
-								<feDisplacementMap in="line" in2="noise" scale="4.5" xChannelSelector="R" yChannelSelector="G" result="bolt" />
-								<feDisplacementMap in="line" in2="noise" scale="13" xChannelSelector="G" yChannelSelector="R" />
-								<feComponentTransfer result="stray"><feFuncA type="linear" slope="0.3" /></feComponentTransfer>
-								<feGaussianBlur in="bolt" stdDeviation="7" />
-								<feColorMatrix type="matrix" values="0 0 0 0 .25  0 0 0 0 .85  0 0 0 0 .85  0 0 0 2 0" result="glow" />
-								<feFlood flood-color="#eef4f1" flood-opacity="0.32" />
-								<feComposite in2="SourceAlpha" operator="in" result="body" />
-								<feMerge>
-									<feMergeNode in="glow" />
-									<feMergeNode in="body" />
-									<feMergeNode in="stray" />
-									<feMergeNode in="bolt" />
-								</feMerge>
-							</filter>
-							<filter id="charged" x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB">
-								<feMorphology in="SourceAlpha" operator="dilate" radius="1.8" result="wide" />
-								<feComposite in="wide" in2="SourceAlpha" operator="out" result="ring" />
-								<feFlood flood-color="#ffffff" />
-								<feComposite in2="ring" operator="in" result="line" />
-								<feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="2" seed="3" result="noise">
-									<animate attributeName="seed" values="3;9;1;7;5;11" dur="0.36s" calcMode="discrete" repeatCount="indefinite" />
-								</feTurbulence>
-								<feDisplacementMap in="line" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G" result="bolt" />
-								<feDisplacementMap in="line" in2="noise" scale="38" xChannelSelector="G" yChannelSelector="R" result="arc" />
-								<feGaussianBlur in="bolt" stdDeviation="6" />
-								<feColorMatrix type="matrix" values="0 0 0 0 .4  0 0 0 0 1  0 0 0 0 1  0 0 0 3 0" result="glow" />
-								<feMerge>
-									<feMergeNode in="glow" />
-									<feMergeNode in="arc" />
-									<feMergeNode in="bolt" />
-								</feMerge>
-							</filter>
-						</svg>
-						<p class="role">Data &amp; AI Engineering Manager</p>
-						<p class="slug" data-decode>&gt;&gt; ingest-transform-analyse</p>
-						<div class="open">
-							<button type="button" data-open="about" aria-haspopup="dialog">About</button>
-							<button type="button" data-open="cv" aria-haspopup="dialog">View my CV</button>
-						</div>
-					</div>
-					<div id="terminal">
-				<div class="card terminal">
-					{session.map(([command, output], index) => (
-						<div style={`--n: ${index}`}>
-							<p class="command">$ {command}</p>
-							<p class={command === 'whoami' ? 'name-line' : undefined}>{output}</p>
-						</div>
-					))}
-				</div>
-					</div>
-				</div>
-				<ul aria-label="Tech stack">
-					{stack.map(([file, name]) => (
-						<li><span class="tool"><span class="mark" set:html={art(file)} aria-hidden="true"></span>{name}</span></li>
-					))}
-				</ul>
-			</section>
-			<Panels />
+	<div class="landing" id="top">
+		<section aria-labelledby="name">
+			<h1 id="name"><span>Frankie</span> <span>Seabrook</span></h1>
+			<p class="role">Data &amp; AI Engineering Manager</p>
+			<div class="open">
+				<button type="button" data-open="about" aria-haspopup="dialog" disabled>About</button>
+				<button type="button" data-open="cv" aria-haspopup="dialog" disabled>View my CV</button>
+			</div>
+		</section>
+		<section class="stack" aria-labelledby="stack">
+			<h2 id="stack">Tech stack</h2>
+			<ul role="list" aria-labelledby="stack">
+				{stack.map((name) => <li>{name}</li>)}
+			</ul>
+		</section>
+	</div>
+	<Panels />
 </Shell>
+
+<style>
+	:global(main):has(.landing) { display: grid; align-items: center; }
+
+	.landing {
+		display: grid;
+		grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+		align-items: end;
+		gap: clamp(2.5rem, 7vw, 7rem);
+		padding-block: 3rem 5rem;
+	}
+
+	h1 {
+		margin: 0;
+		font: 650 clamp(4rem, 9vw, 8rem)/.91 Geist, system-ui, sans-serif;
+		letter-spacing: -.055em;
+		text-transform: lowercase;
+	}
+
+	h1 span { display: block; }
+
+	.role {
+		margin: 1.35rem 0 0;
+		color: var(--accent);
+		font-size: clamp(1.12rem, 2vw, 1.5rem);
+		line-height: 1.4;
+	}
+
+	.stack {
+		padding-inline-start: 1rem;
+		border-inline-start: 1px solid var(--line);
+	}
+
+	h2 {
+		margin: 0 0 .9rem;
+		color: var(--muted);
+		font: 500 .85rem ui-monospace, monospace;
+	}
+
+	ul {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: .7rem .75rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: .88rem;
+		line-height: 1.35;
+	}
+
+	@media (max-width: 740px) {
+		.landing { grid-template-columns: minmax(0, 1fr); padding-block: 2rem 2.75rem; }
+		h1 { font-size: clamp(3rem, 14.5vw, 6rem); }
+		.stack { max-width: 25rem; }
+	}
+</style>
