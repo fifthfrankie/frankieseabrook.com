@@ -11,18 +11,15 @@ const initialRow = tokens.length - 1;
 
 <section class="attention" id="attention" aria-labelledby="attention-title">
 	<header class="panel-header">
-		<div>
-			<h2 id="attention-title">Attention map</h2>
-			<p>Select a row to inspect a query token.</p>
-		</div>
-		<span>Demo</span>
+		<h2 id="attention-title">Attention map</h2>
+		<p>Sample data. Pick a word in the left column.</p>
 	</header>
 
 	<div class="matrix">
 		<table aria-label="Illustrative attention weights for Build systems that learn">
 			<thead>
 				<tr>
-					<th scope="col">Query</th>
+					<th scope="col"><span class="visually-hidden">Query</span></th>
 					{tokens.map((token) => <th scope="col">{token}</th>)}
 				</tr>
 			</thead>
@@ -33,24 +30,20 @@ const initialRow = tokens.length - 1;
 							<button type="button" aria-pressed={index === initialRow ? 'true' : 'false'} disabled>{tokens[index]}</button>
 						</th>
 						{row.map((weight) => (
-							<td data-weight={weight} style={`--heat: ${8 + weight * .46}%`}>{weight}%</td>
+							<td data-weight={weight} style={`--heat: ${3 + weight * .55}%`}>{weight}%</td>
 						))}
 					</tr>
 				))}
 			</tbody>
 		</table>
-		<div class="legend" aria-hidden="true">
-			<span>Lower</span><span class="legend-scale"></span><span>Higher</span>
-		</div>
 	</div>
 
-	<div class="panel-controls">
-		<div class="temperature">
-			<label for="temperature">Temperature</label>
-			<output for="temperature" aria-live="off">1.0</output>
-			<input id="temperature" type="range" min=".5" max="2" step=".1" value="1" disabled />
-		</div>
-		<p class="reading" role="status">“learn” attends most to “systems” (48%).</p>
+	<p class="reading" role="status">“learn” attends most to “systems” (48%).</p>
+
+	<div class="temperature">
+		<label for="temperature">Temperature</label>
+		<input id="temperature" type="range" min=".5" max="2" step=".1" value="1" disabled />
+		<output for="temperature" aria-live="off">1.0</output>
 	</div>
 </section>
 
@@ -87,7 +80,7 @@ const initialRow = tokens.length - 1;
 				const percentage = scaled[index] / total * 100;
 				cell.dataset.current = String(percentage);
 				cell.textContent = `${Math.round(percentage)}%`;
-				cell.style.setProperty('--heat', `${8 + percentage * .46}%`);
+				cell.style.setProperty('--heat', `${3 + percentage * .55}%`);
 			});
 		}
 		updateReading();
@@ -109,62 +102,44 @@ const initialRow = tokens.length - 1;
 
 <style>
 	.attention {
-		--panel: color-mix(in srgb, var(--paper) 96%, var(--ink));
-		--line: color-mix(in srgb, var(--ink) 23%, var(--paper));
 		--muted: color-mix(in srgb, var(--ink) 75%, var(--paper));
 		min-width: 0;
-		border: 1px solid var(--line);
-		background: var(--panel);
 		font-family: Geist, system-ui, sans-serif;
-	}
-	.panel-header, .matrix, .panel-controls { padding: clamp(.8rem, 2.1vw, 1.4rem); }
-	.panel-header { display: flex; justify-content: space-between; align-items: flex-start; gap: .6rem; }
-	.panel-header h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.035em; }
-	.panel-header p { margin: .35rem 0 0; font-size: .82rem; color: var(--muted); }
-	.panel-header span {
-		border: 1px solid var(--line);
-		padding: .24rem .45rem;
-		color: var(--accent);
-		font: .72rem "Geist Mono", monospace;
-	}
-	.matrix, .panel-controls { border-top: 1px solid var(--line); }
-	.matrix { background: color-mix(in srgb, var(--paper) 98%, var(--ink)); }
-	table { width: 100%; table-layout: fixed; border-spacing: 3px; font: .73rem "Geist Mono", monospace; }
-	th { font-weight: 500; color: var(--muted); }
-	thead th { padding-block: 0 .55rem; }
-	thead th:first-child { width: 23%; text-align: left; }
-	td {
-		height: 43px;
-		border: 1px solid transparent;
-		background: color-mix(in srgb, var(--accent) var(--heat), var(--paper));
-		text-align: center;
 		font-variant-numeric: tabular-nums;
 	}
-	tr:has(button[aria-pressed="true"]) td { border-color: var(--accent); font-weight: 650; }
+	.panel-header h2 { margin: 0; font-size: 1.125rem; letter-spacing: -.02em; }
+	.panel-header p { margin: .3rem 0 0; font-size: .875rem; color: var(--muted); }
+	.matrix { margin-block: 1.25rem 1rem; }
+	table { width: 100%; table-layout: fixed; border-spacing: 2px; margin-inline: -2px; font-size: .875rem; }
+	th { font-weight: 450; color: var(--muted); }
+	thead th { padding-block: 0 .4rem; }
+	thead th:first-child { width: 21%; }
+	td {
+		height: 56px;
+		background: color-mix(in srgb, var(--accent) var(--heat), var(--paper));
+		text-align: center;
+	}
+	tr:has(button[aria-pressed="true"]) td { box-shadow: inset 0 -3px var(--accent); font-weight: 700; }
 	button {
 		width: 100%;
 		min-height: 44px;
-		padding: 0 .18rem;
-		border: 1px solid transparent;
+		padding: 0;
+		border: 0;
 		background: none;
 		color: inherit;
 		font: inherit;
 		text-align: left;
 		cursor: pointer;
 	}
-	button[aria-pressed="true"], button:hover { color: var(--ink); background: color-mix(in srgb, var(--accent) 18%, var(--paper)); }
-	button[aria-pressed="true"] { border-color: var(--accent); }
+	button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+	button[aria-pressed="true"] { color: var(--accent); font-weight: 700; }
 	button:disabled { cursor: default; }
-	.legend { display: flex; justify-content: flex-end; align-items: center; gap: .45rem; margin-top: .65rem; color: var(--muted); font-size: .7rem; }
-	.legend-scale {
-		width: 50px;
-		height: 6px;
-		background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 10%, var(--paper)), color-mix(in srgb, var(--accent) 48%, var(--paper)));
-	}
-	.temperature { display: grid; grid-template-columns: 1fr auto; gap: .24rem .75rem; font-size: .84rem; }
-	output { color: var(--accent); font-family: "Geist Mono", monospace; }
-	input { grid-column: 1 / -1; width: 100%; margin: 0; min-height: 28px; accent-color: var(--accent); cursor: pointer; }
-	.reading { color: var(--muted); font: .73rem/1.5 "Geist Mono", monospace; margin: .5rem 0 0; }
+	.reading { margin: 0; font-size: .95rem; line-height: 1.5; }
+	.temperature { display: grid; grid-template-columns: auto minmax(0, 1fr) 2rem; align-items: center; gap: .75rem; margin-top: .75rem; font-size: .875rem; color: var(--muted); }
+	output { color: var(--ink); text-align: right; }
+	input { width: 100%; margin: 0; min-height: 44px; accent-color: var(--accent); cursor: pointer; }
 	button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-	@media (max-width: 370px) { table { font-size: .65rem; border-spacing: 2px; } }
+	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	@media (max-width: 370px) { table { font-size: .75rem; } }
+	@media (forced-colors: active) { tr:has(button[aria-pressed="true"]) td { border-bottom: 3px solid Highlight; } }
 </style>
