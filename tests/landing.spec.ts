@@ -15,10 +15,11 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	}
 });
 
-test('sets headings in Geist, in lowercase', async ({ page }) => {
+test('sets headings in Geist, with only the name in lowercase', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^Geist,/);
-	await expect(page.locator('body')).toHaveCSS('text-transform', 'lowercase');
+	await expect(page.locator('body')).toHaveCSS('text-transform', 'none');
+	await expect(page.locator('h1')).toHaveCSS('text-transform', 'lowercase');
 	await expect.poll(() => page.evaluate(async () => {
 		await document.fonts.ready;
 		return [...document.fonts].some((face) => face.family.replaceAll('"', '') === 'Geist' && face.status === 'loaded');
@@ -162,16 +163,16 @@ test('the switch changes theme, names it and remembers it', async ({ page }) => 
 	await page.goto('/');
 	const theme = page.locator('.theme');
 	const paper = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-	await expect(theme).toHaveText('dark');
+	await expect(theme).toHaveText('Dark');
 	const dark = await paper();
 	await theme.press('Enter');
-	await expect(theme).toHaveText('light');
-	await expect(theme).toHaveAccessibleName('light theme, switch to dark');
+	await expect(theme).toHaveText('Light');
+	await expect(theme).toHaveAccessibleName('Light theme, switch to dark');
 	expect(await paper()).not.toBe(dark);
 	await page.reload();
-	await expect(theme).toHaveText('light');
+	await expect(theme).toHaveText('Light');
 	await theme.click();
-	await expect(theme).toHaveText('dark');
+	await expect(theme).toHaveText('Dark');
 	expect(await paper()).toBe(dark);
 });
 
