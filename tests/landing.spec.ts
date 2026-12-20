@@ -47,18 +47,31 @@ test('lists the tech stack with a logo for each', async ({ page, request }) => {
 	}
 });
 
-test('picking a tool lights its layer by click and keyboard', async ({ page }) => {
+test('picking a tool describes it by click and keyboard', async ({ page }) => {
 	await page.goto('/');
 	const caption = page.getByRole('status');
-	const active = page.locator('g.active text');
-	await expect(active).toHaveText('Transform');
-
 	const kafka = page.getByRole('radio', { name: 'Kafka' });
 	await kafka.click();
 	await expect(caption).toHaveText('Streams events between systems as they happen.');
-	await expect(active).toHaveText('Ingest');
 
 	await kafka.press('ArrowRight');
 	await expect(page.getByRole('radio', { name: 'Airflow' })).toBeChecked();
 	await expect(caption).toHaveText('Schedules and monitors pipelines.');
+});
+
+test('orbs lean towards the pointer until motion is paused', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/');
+	const orb = page.locator('.tools label').filter({ hasText: 'Kafka' });
+	const lean = () => orb.evaluate((label) => (label as HTMLElement).style.getPropertyValue('--dx'));
+	const box = (await orb.boundingBox())!;
+
+	await page.mouse.move(box.x + box.width + 30, box.y + box.height / 2);
+	await expect.poll(async () => parseFloat(await lean())).toBeGreaterThan(0);
+
+	await page.getByRole('checkbox', { name: 'Pause motion' }).check();
+	await expect(page.locator('.liquid i').first()).toHaveCSS('animation-play-state', 'paused');
+	const held = await lean();
+	await page.mouse.move(box.x - 30, box.y + box.height / 2);
+	expect(await lean()).toBe(held);
 });
