@@ -254,7 +254,7 @@ const stack = [
 		inset: 0;
 		overflow: hidden;
 		pointer-events: none;
-		--flake: light-dark(rgb(65 112 147 / .32), rgb(223 241 255 / .55));
+		--flake: rgb(65 112 147 / .32);
 	}
 
 	.snowfall::before, .snowfall::after {
@@ -285,9 +285,20 @@ const stack = [
 		to { transform: translateY(var(--fall-distance)); }
 	}
 
+	@media (prefers-color-scheme: dark) {
+		.snowfall { --flake: rgb(223 241 255 / .55); }
+	}
+
 	@media (prefers-reduced-motion: reduce) {
-		.runner, .runner-figure, .runner i { animation: none; }
-		.snowfall { display: none; }
+		.runway { --run-leg: 4.8s; }
+		.runner i { animation-duration: .6s; }
+		.snowfall::before { animation-duration: 26s; }
+		.snowfall::after { display: none; }
+	}
+
+	:global(.receipt:has(#hide-christmas-effects:checked)) .track,
+	:global(.receipt:has(#hide-christmas-effects:checked)) .snowfall {
+		display: none;
 	}
 
 	h1 {
