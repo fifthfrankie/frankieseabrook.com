@@ -109,16 +109,17 @@ test('hovering the name charges it', async ({ page }) => {
 	await expect(charge).toHaveAttribute('style', /--hx/);
 });
 
-test('a tool links to its docs and shapes the spotlight', async ({ page }) => {
+test('a tool links to its docs, and the dots stay off logos', async ({ page }) => {
 	await page.goto('/');
 	const tool = page.getByRole('list', { name: 'Tech stack' }).getByRole('link', { name: 'Databricks' });
 	await expect(tool).toHaveAttribute('href', 'https://docs.databricks.com/');
+	const dots = page.locator('.dots');
 	await tool.hover();
-	await expect(page.locator('body')).toHaveClass('marked');
-	await page.mouse.move(0, 0);
-	await expect(page.locator('body')).not.toHaveClass('marked');
-	await tool.focus();
-	await expect(page.locator('body')).toHaveClass('marked');
+	await expect(dots).toBeHidden();
+	await page.getByRole('heading', { level: 1 }).hover();
+	await expect(dots).toBeHidden();
+	await page.mouse.move(5, 5);
+	await expect(dots).toBeVisible();
 });
 
 test('the navbar opens each page and leads home', async ({ page }) => {

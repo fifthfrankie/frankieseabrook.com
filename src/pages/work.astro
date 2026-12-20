@@ -60,7 +60,7 @@ measures:
 							<span class="note" role="tooltip" id={`${stage.id}-note`}>{stage.note}</span>
 							<p>{stage.text}</p>
 							<div class="chips">
-								{stage.tools.map(find).map(([file, name, href]) => <a href={href} target="_blank" rel="noopener" data-logo={file}><i style={logo(file)} aria-hidden="true"></i>{name}</a>)}
+								{stage.tools.map(find).map(([file, name, href]) => <a href={href} target="_blank" rel="noopener"><i style={logo(file)} aria-hidden="true"></i>{name}</a>)}
 							</div>
 						</li>
 					))}
