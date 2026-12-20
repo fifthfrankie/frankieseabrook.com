@@ -1,9 +1,16 @@
 ---
 
+// [logo file, name, what the tool does]
 const stack = [
-	['databricks', 'Databricks'], ['sql', 'SQL'], ['python', 'Python'],
-	['r', 'R'], ['apachekafka', 'Kafka'], ['apacheairflow', 'Airflow'],
-	['terraform', 'Terraform'], ['snowflake', 'Snowflake'], ['dbt', 'dbt'],
+	['databricks', 'Databricks', 'Lakehouse for data pipelines and models.'],
+	['sql', 'SQL', 'The language for asking data questions.'],
+	['python', 'Python', 'Pipelines, automation and machine learning.'],
+	['r', 'R', 'Statistics and charts.'],
+	['apachekafka', 'Kafka', 'Streams events between systems as they happen.'],
+	['apacheairflow', 'Airflow', 'Schedules and monitors pipelines.'],
+	['terraform', 'Terraform', 'Defines infrastructure as code.'],
+	['snowflake', 'Snowflake', 'Cloud data warehouse.'],
+	['dbt', 'dbt', 'Tested, versioned SQL transformations.'],
 ];
 
 const themes = [
@@ -42,8 +49,13 @@ const themes = [
 				<p class="role">AI Engineering Lead</p>
 			</div>
 			<ul class="stack" aria-label="Tech stack">
-				{stack.map(([file, name]) => (
-					<li><span style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span>{name}</li>
+				{stack.map(([file, name, use], index) => (
+					<li>
+						<details name="stack" open={index === 0}>
+							<summary><span class="logo" style={`--logo: url("/logos/${file}.svg")`} aria-hidden="true"></span><span class="name">{name}</span></summary>
+							<p>{use}</p>
+						</details>
+					</li>
 				))}
 			</ul>
 		</main>
@@ -150,22 +162,51 @@ const themes = [
 
 	.identity { min-width: 0; }
 	.stack {
-		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 2.5rem .5rem;
+		min-width: 0;
 		margin: 0;
 		padding: 0;
 		list-style: none;
-		text-align: center;
-		font: .875rem Geist, system-ui, sans-serif;
+		interpolate-size: allow-keywords;
+		font-synthesis: none;
 	}
-	.stack span {
-		display: block;
-		height: 44px;
-		margin-bottom: .75rem;
+	.stack summary {
+		display: flex;
+		align-items: center;
+		gap: 1rem;
+		min-height: 44px;
+		list-style: none;
+		cursor: pointer;
+		font-size: clamp(1.5rem, 2.6vw, 2rem);
+		font-weight: 250;
+		letter-spacing: -.03em;
+		line-height: 1.2;
+		transition: font-size .35s, font-weight .35s, color .2s;
+	}
+	.stack summary::-webkit-details-marker { display: none; }
+	.stack summary::after { content: "+"; margin-left: auto; font: 300 1.5rem Geist, sans-serif; }
+	.stack [open] summary { color: var(--accent); font-size: clamp(2.25rem, 4.4vw, 3.5rem); font-weight: 750; }
+	.stack [open] summary::after { content: "−"; }
+	/* Weight ripples out from the hovered or focused name. Serif and Pixel have one weight, so they only shift. */
+	.stack li:has(+ li :is(summary:hover, summary:focus-visible)) details:not([open]) summary,
+	.stack li:has(summary:hover, summary:focus-visible) + li details:not([open]) summary { font-weight: 450; }
+	.stack details:not([open]) summary:is(:hover, :focus-visible) { font-weight: 750; }
+	.stack .name { transition: translate .25s; }
+	.stack summary:is(:hover, :focus-visible) .name { translate: .4rem; }
+	.stack summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+	.stack .logo {
+		flex: none;
+		width: 1.1em;
+		height: 1.1em;
 		background: currentColor;
 		mask: var(--logo) center / contain no-repeat;
 	}
+	.stack p { margin: 0; padding: .25rem 0 1rem; font: 1rem/1.5 Geist, system-ui, sans-serif; }
+	.stack details::details-content { height: 0; overflow: clip; transition: height .35s, content-visibility .35s allow-discrete; }
+	.stack details[open]::details-content { height: auto; }
+	@media (prefers-reduced-motion: reduce) {
+		.stack summary, .stack .name, .stack details::details-content { transition: none; }
+	}
+
 	h1 span { display: block; }
 
 	h1 {
@@ -289,7 +330,7 @@ const themes = [
 	}
 
 	@media (forced-colors: active) {
-		.stack span { background: CanvasText; forced-color-adjust: none; }
+		.stack .logo { background: CanvasText; forced-color-adjust: none; }
 		.theme-icon { color: ButtonText; forced-color-adjust: none; }
 		.theme-switcher input:checked + .theme-tile { border-color: Highlight; }
 	}

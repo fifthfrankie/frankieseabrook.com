@@ -39,10 +39,26 @@ test('switches through all four Geist themes with the keyboard', async ({ page }
 
 test('lists the tech stack with a logo for each', async ({ page, request }) => {
 	await page.goto('/');
-	const items = page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem');
-	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
-	for (const logo of await items.locator('span').all()) {
+	const list = page.getByRole('list', { name: 'Tech stack' });
+	await expect(list.locator('.name')).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt']);
+	for (const logo of await list.locator('.logo').all()) {
 		const path = (await logo.getAttribute('style'))!.match(/\/logos\/\w+\.svg/)![0];
 		expect((await request.get(path)).status(), path).toBe(200);
 	}
+});
+
+test('expands one tool at a time by click and keyboard', async ({ page }) => {
+	await page.goto('/');
+	const databricks = page.getByText('Lakehouse for data pipelines and models.');
+	const kafka = page.getByText('Streams events between systems as they happen.');
+	await expect(databricks).toBeVisible();
+	await expect(kafka).toBeHidden();
+
+	await page.locator('summary', { hasText: 'Kafka' }).click();
+	await expect(kafka).toBeVisible();
+	await expect(databricks).toBeHidden();
+
+	await page.locator('summary', { hasText: 'Databricks' }).press('Enter');
+	await expect(databricks).toBeVisible();
+	await expect(kafka).toBeHidden();
 });
