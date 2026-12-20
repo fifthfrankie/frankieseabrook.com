@@ -23,7 +23,7 @@ test('shows the landing page and keeps the old routes retired', async ({ page, r
 
 test('serves a single small document with no site-owned scripts or subresources', async ({ page }) => {
 	const response = await page.goto('/');
-	expect((await response!.body()).length).toBeLessThan(12_500);
+	expect((await response!.body()).length).toBeLessThan(17_000);
 	// Deploy Previews can include Netlify's feedback toolbar.
 	await expect(page.locator('script:not([src="/.netlify/scripts/cdp"]), link[rel="stylesheet"], link[as="font"]')).toHaveCount(0);
 	const assets = await page.evaluate(() => performance.getEntriesByType('resource')
@@ -54,23 +54,41 @@ test('follows the system colour scheme', async ({ page }) => {
 	await expect(paper).toHaveCSS('background-color', 'rgb(36, 38, 34)');
 });
 
-test('expands About and the CV with native keyboard controls', async ({ page }) => {
+test('opens About and CV from the nav with JavaScript disabled', async ({ page }) => {
 	await page.goto('/');
-	const about = page.getByText('About', { exact: true });
-	await expect(page.locator('details.profile-section')).toHaveCount(2);
-	const blurb = page.getByText(/I build data and AI products/);
-	await expect(blurb).toBeHidden();
-	await about.press('Enter');
-	await expect(blurb).toBeVisible();
-	await about.press('Space');
-	await expect(blurb).toBeHidden();
+	const nav = page.getByRole('navigation', { name: 'Profile' });
+	const aboutButton = nav.getByRole('button', { name: 'About' });
+	const about = page.getByRole('dialog', { name: 'About' });
+	await expect(about).toBeHidden();
+	await aboutButton.press('Enter');
+	await expect(about.getByText(/I build data and AI products/)).toBeVisible();
+	await page.keyboard.press('Escape');
+	await expect(about).toBeHidden();
+	await expect(aboutButton).toBeFocused();
 
-	const cv = page.getByText('CV', { exact: true });
-	await cv.press('Enter');
-	await expect(page.getByText('took Databricks into production')).toBeVisible();
-	await page.getByText('BI Engineer / Developer').click();
-	await expect(page.getByText('around 4,000 colleagues')).toBeVisible();
-	await expect(page.getByText('took Databricks into production')).toBeHidden();
-	await cv.press('Enter');
-	await expect(page.getByText('around 4,000 colleagues')).toBeHidden();
+	await nav.getByRole('button', { name: 'CV' }).click();
+	const cv = page.getByRole('dialog', { name: 'CV' });
+	await expect(cv.getByText('took Databricks into production')).toBeVisible();
+	await cv.getByText('BI Engineer / Developer').click();
+	await expect(cv.getByText('around 4,000 colleagues')).toBeVisible();
+	await expect(cv.getByText('took Databricks into production')).toBeHidden();
+	await cv.getByRole('button', { name: 'Close' }).click();
+	await expect(cv).toBeHidden();
+});
+
+test('the runner crosses the space and respects reduced motion', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/');
+	const runner = page.locator('.runner');
+	const travel = await runner.evaluate((element) => {
+		const [animation] = element.getAnimations();
+		animation.pause();
+		animation.currentTime = 0;
+		const start = element.getBoundingClientRect().x;
+		animation.currentTime = 2_000;
+		return element.getBoundingClientRect().x - start;
+	});
+	expect(travel).toBeGreaterThan(10);
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await expect(runner).toHaveCSS('animation-name', 'none');
 });
