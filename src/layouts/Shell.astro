@@ -137,7 +137,7 @@ const commands = [
 				const on = pointerType === 'mouse' && fine.matches && !element.closest('dialog');
 				if (on && reticle.hidden) Object.assign(box, pointer);
 				show(on);
-				target = element.closest('.hero li a, .name, .theme');
+				target = element.closest('.hero li a, .name, .theme, .open button');
 				dot.style.translate = `${clientX}px ${clientY}px`;
 				if (on) aiming ||= requestAnimationFrame(steer);
 				// No pulses over the name or a tool.
@@ -189,7 +189,9 @@ const commands = [
 			}).observe(terminal);
 
 			// Command menu.
-			const dialog = document.querySelector('dialog')!;
+			const dialog = document.querySelector<HTMLDialogElement>('dialog[aria-label="Command menu"]')!;
+			// An open panel covers the brackets, so hand the normal cursor back.
+			addEventListener('click', (event) => (event.target as Element).closest('[data-open]') && show(false));
 			const search = dialog.querySelector('input')!;
 			const results = [...dialog.querySelectorAll<HTMLButtonElement>('.results button')];
 			const shown = () => results.filter((result) => !result.hidden);
@@ -279,7 +281,8 @@ const commands = [
 			}
 			// Moves even under Reduce Motion, by choice; the command menu pauses it.
 			function tide(now: number) {
-				if (!paused && now - drawn > 40) {
+				// Nothing to redraw while a panel covers the water.
+				if (!paused && now - drawn > 40 && !document.querySelector('dialog[open]')) {
 					drawn = now;
 					clock += .033;
 					camera.x += (aim.x - camera.x) * .06;
