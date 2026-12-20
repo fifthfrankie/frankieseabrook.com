@@ -50,5 +50,5 @@ test('inspects a token and recalculates attention with temperature', async ({ pa
 	await temperature.press('Home');
 	await expect(demo.locator('output')).toHaveText('0.5');
 	await expect(reading).toContainText('“Build” attends most to “systems” (55%)');
-	await expect(demo.getByRole('row').filter({ has: demo.getByRole('button', { name: 'Build' }) }).getByRole('cell').nth(1)).toHaveText('55%');
+	await expect(demo.getByRole('row').filter({ has: page.getByRole('button', { name: 'Build', exact: true }) }).getByRole('cell').nth(1)).toHaveText('55%');
 });
