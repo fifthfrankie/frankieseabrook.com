@@ -29,7 +29,7 @@ test('sets headings in Geist, with only the name in lowercase', async ({ page })
 test('lists the tech stack with a logo for each', async ({ page }) => {
 	await page.goto('/');
 	const items = page.getByRole('list', { name: 'Tech stack' }).getByRole('listitem');
-	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS']);
+	await expect(items).toHaveText(['Databricks', 'SQL', 'Python', 'R', 'Kafka', 'Airflow', 'Terraform', 'Snowflake', 'dbt', 'Power BI', 'Qlik', 'SAS Viya']);
 	// Inline artwork, so the outline can be drawn.
 	await expect(items.locator('.mark svg')).toHaveCount(12);
 });
@@ -185,4 +185,15 @@ test('the CV opens as a pop-up and shows one job at a time', async ({ page }) =>
 	await expect(cv.getByText('took Databricks into production')).toBeHidden();
 	await page.keyboard.press('Escape');
 	await expect(cv).toBeHidden();
+});
+
+test('the About pop-up links out, and the initials lead home', async ({ page }) => {
+	await page.goto('/#top');
+	await page.getByRole('button', { name: 'About' }).click();
+	const about = page.getByRole('dialog', { name: 'About' });
+	await expect(about.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/fifthfrankie');
+	await expect(about.getByRole('link', { name: 'LinkedIn' })).toHaveAttribute('href', 'https://www.linkedin.com/in/frankieseabrook/');
+	await about.getByRole('button', { name: 'Close' }).click();
+	await page.getByRole('link', { name: 'Home' }).click();
+	await expect(page).toHaveURL(/\/$/);
 });
