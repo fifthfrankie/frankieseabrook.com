@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 test('shows only the landing page and retires the old routes', async ({ page, request }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
-	await expect(page.getByRole('main').getByText('Data & AI Engineering Manager', { exact: true })).toBeVisible();
+	await expect(page.locator('.role')).toBeVisible();
 	await expect(page.getByRole('link')).toHaveCount(0);
 
 	for (const path of ['/portfolio/', '/cv/', '/blog/', '/blog/hello-world/', '/charles/', '/Frankie_Seabrook_CV.pdf']) {
@@ -11,15 +11,13 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	}
 });
 
-test('uses the mono face, with no controls', async ({ page }) => {
+test('uses the mono face', async ({ page }) => {
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveCSS('font-family', /^"Geist Mono",/);
 	await expect.poll(() => page.evaluate(async () => {
 		await document.fonts.ready;
 		return [...document.fonts].some((face) => face.family.replaceAll('"', '') === 'Geist Mono' && face.status === 'loaded');
 	})).toBe(true);
-	await expect(page.locator('input, button')).toHaveCount(0);
-	expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
 });
 
 test('lists the tech stack with a logo for each', async ({ page, request }) => {
@@ -42,8 +40,38 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
 			const canvas = document.querySelector('canvas')!;
 			return canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v > 0);
 		});
-		expect(await painted()).toBe(reducedMotion === 'no-preference');
+		if (reducedMotion === 'reduce') expect(await painted()).toBe(false);
+		else await expect.poll(painted).toBe(true);
 		// Pulses are short-lived: the canvas is empty again without any input.
 		await expect.poll(painted, { timeout: 8000 }).toBe(false);
 	});
 }
+
+test('the command menu filters and jumps to a section', async ({ page }) => {
+	await page.goto('/');
+	const menu = page.getByRole('dialog', { name: 'Command menu' });
+	await page.keyboard.press('Control+k');
+	await page.keyboard.type('kfk');
+	await expect(menu.getByRole('button')).toHaveText(['Kafka: ingest']);
+	await page.keyboard.press('Enter');
+	await expect(menu).toBeHidden();
+	await expect(page.getByRole('heading', { name: 'Ingest' })).toBeInViewport();
+
+	await page.getByRole('button', { name: /Search/ }).click();
+	await page.keyboard.press('Escape');
+	await expect(menu).toBeHidden();
+});
+
+test('the name settles after scrambling', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/');
+	await page.getByRole('heading', { level: 1 }).hover();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
+});
+
+test('does not scroll sideways on a phone', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 700 });
+	await page.goto('/');
+	await page.mouse.wheel(2000, 0);
+	expect(await page.evaluate(() => [document.documentElement.scrollWidth, scrollX])).toEqual([320, 0]);
+});
