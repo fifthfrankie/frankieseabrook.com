@@ -29,15 +29,9 @@ const { title, description, section } = Astro.props;
 
 <style is:global>
 	@font-face {
-		font-family: "Bricolage Grotesque";
-		src: url("/fonts/bricolage-grotesque.woff2") format("woff2");
-		font-weight: 400 800;
-		font-display: swap;
-	}
-	@font-face {
-		font-family: "DM Sans";
-		src: url("/fonts/dm-sans.woff2") format("woff2");
-		font-weight: 400 700;
+		font-family: Geist;
+		src: url("/fonts/geist.woff2") format("woff2");
+		font-weight: 100 900;
 		font-display: swap;
 	}
 	html.brand {
@@ -46,7 +40,7 @@ const { title, description, section } = Astro.props;
 		--text-muted: #b6bdd4;
 		--border: #3b425b;
 		--accent: #cbc4ff;
-		--display: "Bricolage Grotesque", system-ui, sans-serif;
+		--display: Geist, system-ui, sans-serif;
 		color-scheme: dark;
 	}
 	html.brand[data-theme="light"] {
@@ -60,7 +54,7 @@ const { title, description, section } = Astro.props;
 	.brand body {
 		height: auto;
 		min-height: 100%;
-		font-family: "DM Sans", system-ui, sans-serif;
+		font-family: var(--display);
 	}
 	.brand :focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
 	.brand a { color: inherit; }
