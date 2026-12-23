@@ -21,6 +21,8 @@ Shared styles and scripts live in `src/layouts/Shell.astro`.
   Icons sit close together.
 - The home page fits one screen without scrolling.
 - No navbar, search button or motion button. The ⌘K menu can pause motion.
+- Halfspace sits beside About and View my CV as a plain link, and in the ⌘K menu. It is
+  its own Netlify project, proxied at `/halfspace` by `netlify.toml`.
 - The waves and name effect run even with Reduce Motion on. This was a deliberate choice.
 
 ## Code
