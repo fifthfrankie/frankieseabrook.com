@@ -4,8 +4,11 @@ test('shows only the landing page and retires the old routes', async ({ page, re
 	await page.goto('/');
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Frankie Seabrook');
 	await expect(page.locator('.role')).toBeVisible();
-	// Every link leaves for documentation.
+	// Every link but Halfspace leaves for documentation.
+	const halfspace = page.getByRole('main').getByRole('link', { name: 'Halfspace' });
+	await expect(halfspace).toHaveAttribute('href', '/halfspace/');
 	for (const link of await page.getByRole('main').getByRole('link').all()) {
+		if ((await link.textContent()) === 'Halfspace') continue;
 		await expect(link).toHaveAttribute('href', /^https:\/\//);
 		await expect(link).toHaveAttribute('rel', 'noopener');
 	}
