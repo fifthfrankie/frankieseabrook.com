@@ -4,3 +4,10 @@
 
 [functions]
   directory = "netlify/functions"
+
+# Halfspace is its own Netlify project, shown under this domain.
+[[redirects]]
+  from = "/halfspace/*"
+  to = "https://halfspace-frankieseabrook.netlify.app/:splat"
+  status = 200
+  force = true

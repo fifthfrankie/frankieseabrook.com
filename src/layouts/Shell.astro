@@ -4,6 +4,7 @@ const { title = 'Frankie Seabrook' } = Astro.props;
 const commands = [
 	['/#top', 'Go to the top'],
 	['/#terminal', 'Open the terminal'],
+	['/halfspace/', 'Open Halfspace, football stats and games'],
 	['waves', 'Pause or play the motion'],
 ];
 ---
@@ -138,7 +139,7 @@ const commands = [
 				const on = pointerType === 'mouse' && fine.matches && !element.closest('dialog');
 				if (on && reticle.hidden) Object.assign(box, pointer);
 				show(on);
-				target = element.closest('.hero .tool, .name, .theme, .home, .open button');
+				target = element.closest('.hero .tool, .name, .theme, .home, .open button, .open a');
 				dot.style.translate = `${clientX}px ${clientY}px`;
 				if (on) aiming ||= requestAnimationFrame(steer);
 				// No pulses over the name or a tool.
