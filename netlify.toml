@@ -5,9 +5,9 @@
 [functions]
   directory = "netlify/functions"
 
-# Halfspace is its own Netlify project, shown under this domain.
+# Halfspace moved to its own address on Cloudflare Pages.
 [[redirects]]
   from = "/halfspace/*"
-  to = "https://halfspace-frankieseabrook.netlify.app/:splat"
-  status = 200
+  to = "https://halfspace.frankieseabrook.com/:splat"
+  status = 301
   force = true
