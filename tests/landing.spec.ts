@@ -54,6 +54,22 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
 	});
 }
 
+test('pulses fade on time on a slow screen', async ({ page }) => {
+	// Ten frames a second.
+	await page.addInitScript(() => {
+		window.requestAnimationFrame = (draw) => window.setTimeout(() => draw(performance.now()), 100);
+	});
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.goto('/');
+	const painted = () => page.evaluate(() => {
+		const canvas = document.querySelector('canvas')!;
+		return canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data.some((v) => v > 0);
+	});
+	await page.mouse.click(40, 40);
+	await expect.poll(painted).toBe(true);
+	await expect.poll(painted, { timeout: 5000 }).toBe(false);
+});
+
 test('the slug settles after decoding', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto('/');
