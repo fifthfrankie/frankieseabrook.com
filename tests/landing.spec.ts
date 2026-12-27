@@ -145,6 +145,14 @@ for (const [width, height] of [[1280, 800], [1280, 620], [375, 812], [375, 667],
 		await page.evaluate(() => document.fonts.ready);
 		expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeLessThanOrEqual(height);
 		await expect(page.getByRole('list', { name: 'Tech stack' })).toBeInViewport({ ratio: 1 });
+		// The four buttons share one row.
+		const boxes = await page.locator('.open > *').evaluateAll((all) => all.map((e) => e.getBoundingClientRect().toJSON()));
+		expect(boxes).toHaveLength(4);
+		expect(new Set(boxes.map((box) => box.top)).size).toBe(1);
+		for (const box of boxes) {
+			expect(box.height).toBeLessThan(50);
+			expect(box.right).toBeLessThanOrEqual(width);
+		}
 	});
 }
 
@@ -215,4 +223,10 @@ test('the About pop-up links out, and the initials lead home', async ({ page }) 
 	await about.getByRole('button', { name: 'Close' }).click();
 	await page.getByRole('link', { name: 'Home' }).click();
 	await expect(page).toHaveURL(/\/$/);
+});
+
+test('the terminal shows results, and Contact opens LinkedIn', async ({ page }) => {
+	await page.goto('/');
+	await expect(page.locator('.terminal')).toContainText('~4,000 used a BI model I helped build');
+	await expect(page.getByRole('main').getByRole('link', { name: 'Contact' })).toHaveAttribute('href', 'https://www.linkedin.com/in/frankieseabrook/');
 });
