@@ -1,6 +1,9 @@
 ---
 
 const { title = 'Frankie Seabrook' } = Astro.props;
+const description = 'Frankie Seabrook, Data & AI Engineering Manager.';
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/preview.png', Astro.site);
 const commands = [
 	['/#top', 'Go to the top'],
 	['/#terminal', 'Open the terminal'],
@@ -14,7 +17,19 @@ const commands = [
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta name="description" content="Frankie Seabrook, Data &amp; AI Engineering Manager." />
+		<meta name="description" content={description} />
+		<link rel="canonical" href={canonical} />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Frankie Seabrook" />
+		<meta property="og:locale" content="en_GB" />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={description} />
+		<meta name="twitter:card" content="summary_large_image" />
 		<link rel="icon" type="image/png" href="/brand-icon.png" />
 		<title>{title}</title>
 		<!-- Before the first paint, so a saved light theme never flashes dark. -->
