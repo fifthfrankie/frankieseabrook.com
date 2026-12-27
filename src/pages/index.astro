@@ -9,8 +9,8 @@ const art = (file: string) => readFileSync(`public/logos/${file}.svg`, 'utf8').r
 
 const session = [
 	['whoami', 'Frankie Seabrook'],
-	['cat role.txt', 'Data & AI Engineering Manager'],
-	['ls stack/', stack.map(([, name]) => name).join('  ')],
+	// Each result is also in the CV.
+	['cat impact.txt', '~4,000 used a BI model I helped build', 'Curriculum built for 100 analysts', '6-week sprint cut to 2 weeks'],
 ];
 
 ---
@@ -71,16 +71,17 @@ const session = [
 						<p class="slug" data-decode>&gt;&gt; ingest-transform-analyse</p>
 						<div class="open">
 							<button type="button" data-open="about" aria-haspopup="dialog">About</button>
-							<button type="button" data-open="cv" aria-haspopup="dialog">View my CV</button>
+							<button type="button" data-open="cv" aria-haspopup="dialog"><span>View my&nbsp;</span>CV</button>
 							<a href="/halfspace/">Halfspace</a>
+							<a href="https://www.linkedin.com/in/frankieseabrook/" target="_blank" rel="noopener">Contact</a>
 						</div>
 					</div>
 					<div id="terminal">
 				<div class="card terminal">
-					{session.map(([command, output], index) => (
+					{session.map(([command, ...output], index) => (
 						<div style={`--n: ${index}`}>
 							<p class="command">$ {command}</p>
-							<p class={command === 'whoami' ? 'name-line' : undefined}>{output}</p>
+							{output.map((line) => <p class={command === 'whoami' ? 'name-line' : undefined}>{line}</p>)}
 						</div>
 					))}
 				</div>
