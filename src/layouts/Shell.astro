@@ -48,6 +48,7 @@ const commands = [
 			let pulses: { x: number; y: number; dx: number; dy: number; life: number }[] = [];
 			let fading = 0;
 			let frame = 0;
+			let stepped = 0;
 
 			// Colours the canvases paint with; read again when the theme changes.
 			const token = (name: string) => getComputedStyle(document.body).getPropertyValue(name);
@@ -69,7 +70,7 @@ const commands = [
 				frame ||= requestAnimationFrame(draw);
 			}
 
-			function draw() {
+			function step() {
 				context.globalCompositeOperation = 'destination-out';
 				context.fillStyle = 'rgb(0 0 0 / .12)';
 				context.fillRect(0, 0, innerWidth, innerHeight);
@@ -87,8 +88,19 @@ const commands = [
 				}
 				pulses = pulses.filter((pulse) => pulse.life > 0);
 				fading = pulses.length ? 40 : fading - 1;
+			}
+
+			// Sixty steps a second whatever the screen's frame rate, so pulses always fade on time.
+			function draw(now: number) {
+				stepped ||= now - 1000 / 60;
+				const due = Math.round((now - stepped) * 60 / 1000);
+				stepped += due * 1000 / 60;
+				// After a long gap, such as a hidden tab, carry on rather than catch up.
+				for (let i = 0; i < Math.min(due, 12); i++) step();
 				frame = fading > 0 ? requestAnimationFrame(draw) : 0;
-				if (!frame) context.clearRect(0, 0, innerWidth, innerHeight);
+				if (frame) return;
+				stepped = 0;
+				context.clearRect(0, 0, innerWidth, innerHeight);
 			}
 
 			// Target cursor, after React Bits: four brackets follow the pointer and snap round a
