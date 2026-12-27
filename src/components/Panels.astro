@@ -55,6 +55,12 @@ const jobs = [
 		],
 	},
 ];
+
+// Where each job sits between the first start date and today, as percentages.
+const time = (date: string) => (date === 'present' ? Date.now() : Date.parse(`1 ${date}`));
+const spans = jobs.map((job) => job.dates.split(' – ').map(time));
+const start = Math.min(...spans.flat());
+const percent = (ms: number) => `${((ms / (Date.now() - start)) * 100).toFixed(2)}%`;
 ---
 
 <dialog class="panel" id="about" aria-labelledby="about-title">
@@ -78,8 +84,9 @@ const jobs = [
 
 <dialog class="panel" id="cv" aria-labelledby="cv-title">
 	<header><h2 id="cv-title">Curriculum vitae</h2><form method="dialog"><button>Close</button></form></header>
+	<p class="years" aria-hidden="true"><span>{new Date(start).getFullYear()}</span><span>now</span></p>
 	{jobs.map((job, i) => (
-		<details name="job" open={i === 0}>
+		<details name="job" open={i === 0} style={`--i: ${i}; --from: ${percent(spans[i][0] - start)}; --span: ${percent(spans[i][1] - spans[i][0])}`}>
 			<summary>{job.title}<small>{job.company} · {job.dates}</small></summary>
 			<ul>{job.points.map((point) => <li>{point}</li>)}</ul>
 			{job.stack && <p>{job.stack}</p>}
@@ -107,11 +114,16 @@ const jobs = [
 	.panel header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .5rem; }
 	.panel h2 { margin: 0; font-size: 1.25rem; letter-spacing: -.02em; }
 	.panel details { border-top: 1px solid var(--line); }
-	.panel summary { display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .7rem 0; cursor: pointer; list-style: none; }
+	.years { display: flex; padding-bottom: .35rem; justify-content: space-between; color: var(--muted); font: .7rem "Geist Mono", ui-monospace, monospace; }
+	.panel summary { position: relative; display: grid; grid-template-columns: 1fr auto; gap: 0 1rem; padding: .7rem 0; cursor: pointer; list-style: none; }
 	.panel summary::-webkit-details-marker { display: none; }
 	.panel summary::after { content: "+"; grid-area: 1 / 2; color: var(--accent); }
 	.panel [open] summary::after { content: "−"; }
 	.panel summary:hover { color: var(--accent); }
+	/* The hairline above each job doubles as a career timeline. */
+	.panel summary::before { content: ""; position: absolute; top: -2px; left: var(--from); width: var(--span); height: 3px; background: var(--muted); transform-origin: left; animation: tenure .45s calc(var(--i) * 70ms) cubic-bezier(.2, .8, .2, 1) backwards; }
+	.panel [open] summary::before, .panel summary:hover::before { background: var(--accent); }
+	@keyframes tenure { from { transform: scaleX(0); } }
 	.panel summary small { grid-column: 1; color: var(--muted); font-size: .85rem; }
 	.panel details ul { display: grid; gap: .35rem; margin: 0 0 .5rem; padding-left: 1.1rem; list-style: disc; font-size: .9rem; }
 	.panel details p { margin: 0 0 .9rem; color: var(--accent); font: .8rem "Geist Mono", ui-monospace, monospace; }
@@ -125,5 +137,11 @@ const jobs = [
 
 	@media (max-width: 760px) {
 		.open { margin-top: .5rem; }
+	}
+	/* Browsers without ::details-content open the job at once, as before. */
+	@media (prefers-reduced-motion: no-preference) {
+		.panel { interpolate-size: allow-keywords; }
+		.panel details::details-content { block-size: 0; overflow: clip; transition: block-size .25s ease-out, content-visibility .25s allow-discrete; }
+		.panel details[open]::details-content { block-size: auto; }
 	}
 </style>
