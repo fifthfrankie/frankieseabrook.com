@@ -137,6 +137,9 @@ const percent = (ms: number) => `${((ms / (Date.now() - start)) * 100).toFixed(2
 
 	@media (max-width: 760px) {
 		.open { margin-top: .5rem; }
+		/* Four buttons fit a phone in one row. */
+		.open span { display: none; }
+		.open button, .open a { padding: 0 .5rem; }
 	}
 	/* Browsers without ::details-content open the job at once, as before. */
 	@media (prefers-reduced-motion: no-preference) {

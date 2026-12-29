@@ -11,3 +11,9 @@
   to = "https://halfspace.frankieseabrook.com/:splat"
   status = 301
   force = true
+
+# Rename a font file when it changes, or returning visitors keep the old one.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
