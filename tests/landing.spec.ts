@@ -206,6 +206,20 @@ test('the CV opens as a pop-up and shows one job at a time', async ({ page }) =>
 	await expect(cv).toBeHidden();
 });
 
+test('the CV timeline places each job in order, ending today', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/');
+	await page.getByRole('button', { name: 'View my CV' }).click();
+	const bars = await page.locator('#cv summary').evaluateAll((all) => all.map((summary) => {
+		const { left, width } = getComputedStyle(summary, '::before');
+		return [parseFloat(left), parseFloat(left) + parseFloat(width), summary.clientWidth];
+	}));
+	expect(bars[0][1]).toBeCloseTo(bars[0][2], 0);
+	expect(bars.at(-1)![0]).toBe(0);
+	// Newest first, with no overlaps.
+	for (let i = 1; i < bars.length; i++) expect(bars[i][1]).toBeLessThanOrEqual(bars[i - 1][0] + 1);
+});
+
 test('the About pop-up links out, and the initials lead home', async ({ page }) => {
 	await page.goto('/#top');
 	await page.getByRole('button', { name: 'About' }).click();
