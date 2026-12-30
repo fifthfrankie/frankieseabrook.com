@@ -4,11 +4,13 @@ dist/
 
 # deps
 node_modules/
-bun.lock
 
 # test
 test-results/
 playwright-report/
+
+# hosting
+.netlify/
 
 # env
 .env
@@ -25,7 +27,6 @@ playwright-report/
 .cursor/
 .cursorrules
 .cursorignore
-CLAUDE.md
 .claude/
 project.toon
 .aider*
