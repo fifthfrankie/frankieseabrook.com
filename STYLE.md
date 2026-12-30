@@ -1,6 +1,6 @@
 # frankieseabrook.com
 
-Astro on Netlify. Build new pages, features and functions in the style below.
+The look and the design choices behind it. Build anything new in this style.
 Shared styles and scripts live in `src/layouts/Shell.astro`; the pop-ups are in
 `src/components/Panels.astro`.
 
@@ -40,11 +40,3 @@ Shared styles and scripts live in `src/layouts/Shell.astro`; the pop-ups are in
   reference is a React component.
 - Watch rendering cost: the animated SVG filter on the name is the main GPU load, so it
   runs in short bursts and on hover, and rests in between.
-- Run `npm run build` and the Playwright tests before pushing. `playwright.config.ts`
-  starts the server with `bun`.
-
-## Releasing
-
-- Work on a branch and check the Netlify preview. Publish to `main` only when asked.
-- After a live deploy, and not after a preview, save any new style or design
-  decision here and in Claude's memory.
